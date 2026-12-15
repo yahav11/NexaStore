@@ -18,7 +18,8 @@ namespace NexaStore.Controllers
           int? categoryId,
           decimal? minPrice,
           decimal? maxPrice,
-          bool inStockOnly = false)
+          bool inStockOnly = false,
+          string? sortBy = null)
         {
             if (minPrice.HasValue && maxPrice.HasValue &&
              minPrice.Value > maxPrice.Value)
@@ -60,15 +61,27 @@ namespace NexaStore.Controllers
                     p.Price <= maxPrice.Value);
             }
 
-            var products = await query
-                .OrderBy(p => p.Name)
-                .ToListAsync();
+            var products = sortBy switch
+            {
+                "price_asc" => await query
+                    .OrderBy(p => p.Price)
+                    .ToListAsync(),
+
+                "price_desc" => await query
+                    .OrderByDescending(p => p.Price)
+                    .ToListAsync(),
+
+                _ => await query
+                    .OrderBy(p => p.Name)
+                    .ToListAsync()
+            };
 
             ViewBag.Search = search;
             ViewBag.CategoryId = categoryId;
             ViewBag.MinPrice = minPrice;
             ViewBag.MaxPrice = maxPrice;
             ViewBag.InStockOnly = inStockOnly;
+            ViewBag.SortBy = sortBy;
 
             ViewBag.Categories = await _context.Categories
                 .OrderBy(c => c.Name)

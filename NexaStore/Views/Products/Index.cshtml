@@ -59,6 +59,20 @@
         </label>
     </div>
 
+    <select name="sortBy" class="form-select" aria-label="Sort products">
+        <option value="">Sort by Name</option>
+
+        <option value="price_asc"
+                selected="@(ViewBag.SortBy == "price_asc")">
+            Price: Low to High
+        </option>
+
+        <option value="price_desc"
+                selected="@(ViewBag.SortBy == "price_desc")">
+            Price: High to Low
+        </option>
+    </select>
+
     <button type="submit" class="btn btn-primary">
         Search
     </button>
