@@ -14,10 +14,11 @@ namespace NexaStore.Controllers
         }
 
         public async Task<IActionResult> Index(
-     string? search,
-     int? categoryId,
-     decimal? minPrice,
-     decimal? maxPrice)
+          string? search,
+          int? categoryId,
+          decimal? minPrice,
+          decimal? maxPrice,
+          bool inStockOnly = false)
         {
             if (minPrice.HasValue && maxPrice.HasValue &&
              minPrice.Value > maxPrice.Value)
@@ -42,6 +43,11 @@ namespace NexaStore.Controllers
                     p.CategoryId == categoryId.Value);
             }
 
+            if (inStockOnly)
+            {
+                query = query.Where(p => p.StockQuantity > 0);
+            }
+
             if (minPrice.HasValue)
             {
                 query = query.Where(p =>
@@ -62,6 +68,7 @@ namespace NexaStore.Controllers
             ViewBag.CategoryId = categoryId;
             ViewBag.MinPrice = minPrice;
             ViewBag.MaxPrice = maxPrice;
+            ViewBag.InStockOnly = inStockOnly;
 
             ViewBag.Categories = await _context.Categories
                 .OrderBy(c => c.Name)
