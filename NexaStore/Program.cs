@@ -36,6 +36,10 @@ using (var scope = app.Services.CreateScope())
 
     await IdentitySeeder.SeedAdminAsync(
         userManager, app.Configuration, context);
+    await CatalogSeeder.SeedCategoriesAsync(
+        context, app.Environment.ContentRootPath);
+    await CatalogSeeder.SeedProductsAsync(
+        context, app.Environment.ContentRootPath);
 }
 
 // Configure the HTTP request pipeline.
