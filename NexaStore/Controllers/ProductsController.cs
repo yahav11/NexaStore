@@ -13,13 +13,23 @@ namespace NexaStore.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? search)
         {
-            var products = await _context.Products
+            var query = _context.Products
                 .Include(p => p.Category)
-                .Where(p => !p.IsHidden && !p.IsDeleted)
+                .Where(p => !p.IsHidden && !p.IsDeleted);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                query = query.Where(p =>
+                    EF.Functions.ILike(p.Name, $"%{search.Trim()}%"));
+            }
+
+            var products = await query
                 .OrderBy(p => p.Name)
                 .ToListAsync();
+
+            ViewBag.Search = search;
 
             return View(products);
         }
