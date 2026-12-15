@@ -47,6 +47,18 @@
            placeholder="Max Price"
            aria-label="Maximum price" />
 
+    <div class="form-check d-flex align-items-center gap-2">
+        <input type="checkbox"
+               name="inStockOnly"
+               value="true"
+               checked="@(ViewBag.InStockOnly == true)"
+               class="form-check-input" />
+
+        <label class="form-check-label">
+            In Stock Only
+        </label>
+    </div>
+
     <button type="submit" class="btn btn-primary">
         Search
     </button>
