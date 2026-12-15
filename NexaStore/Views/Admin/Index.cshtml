@@ -1,7 +1,14 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Admin Dashboard";
 }
 
 <h1>Admin Dashboard</h1>
 
 <p>Welcome to the NexaStore administration panel.</p>
+
+<a asp-controller="Admin"
+   asp-action="Products"
+   class="btn btn-primary">
+    Manage Products
+</a>
