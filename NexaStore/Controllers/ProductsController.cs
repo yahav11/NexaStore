@@ -23,5 +23,22 @@ namespace NexaStore.Controllers
 
             return View(products);
         }
+        public async Task<IActionResult> Details(int id)
+        {
+            var product = await _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefaultAsync(p =>
+                    p.Id == id &&
+                    !p.IsHidden &&
+                    !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            return View(product);
+        }
     }
+
 }
