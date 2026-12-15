@@ -2,7 +2,7 @@
   {
     "Name": "Apple MacBook Air M4 13-inch",
     "Description": "Lightweight notebook for study and everyday work.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/apple-macbook-air-m4-13-inch.png",
     "Price": 4299,
     "StockQuantity": 12,
     "Specifications": "Apple M4; 16 GB unified memory; 256 GB SSD; 13.6-inch display",
@@ -16,7 +16,7 @@
   {
     "Name": "Apple MacBook Pro M4 14-inch",
     "Description": "Notebook for demanding creative and development workloads.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/apple-macbook-pro-m4-14-inch.png",
     "Price": 7499,
     "StockQuantity": 5,
     "Specifications": "Apple M4; 16 GB unified memory; 512 GB SSD; 14.2-inch display; up to 120 Hz",
@@ -30,7 +30,7 @@
   {
     "Name": "Lenovo IdeaPad Slim 3",
     "Description": "Everyday notebook for documents and web browsing.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/lenovo-ideapad-slim-3.png",
     "Price": 2199,
     "StockQuantity": 20,
     "Specifications": "Laptop family; exact processor, memory and storage pending verification",
@@ -44,7 +44,7 @@
   {
     "Name": "ASUS Zenbook 14 OLED",
     "Description": "Portable notebook with an OLED display.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/asus-zenbook-14-oled.png",
     "Price": 4599,
     "StockQuantity": 8,
     "Specifications": "14-inch OLED display; exact configuration pending verification",
@@ -58,7 +58,7 @@
   {
     "Name": "ASUS TUF Gaming A15",
     "Description": "Gaming-oriented notebook.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/asus-tuf-gaming-a15.png",
     "Price": 4999,
     "StockQuantity": 1,
     "Specifications": "15.6-inch laptop family; exact CPU and GPU pending verification",
@@ -72,7 +72,7 @@
   {
     "Name": "Dell Inspiron 15 3530",
     "Description": "Notebook for home and office tasks.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/dell-inspiron-15-3530.png",
     "Price": 2799,
     "StockQuantity": 15,
     "Specifications": "15.6-inch laptop; exact configuration pending verification",
@@ -86,7 +86,7 @@
   {
     "Name": "Lenovo Legion 5",
     "Description": "Notebook designed for gaming workloads.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/lenovo-legion-5.png",
     "Price": 6499,
     "StockQuantity": 0,
     "Specifications": "Gaming laptop family; exact configuration pending verification",
@@ -100,7 +100,7 @@
   {
     "Name": "Apple iPhone 16",
     "Description": "Smartphone for everyday photography and communication.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/apple-iphone-16.png",
     "Price": 3299,
     "StockQuantity": 15,
     "Specifications": "A18; 6.1-inch OLED; 128 GB storage",
@@ -114,7 +114,7 @@
   {
     "Name": "Apple iPhone 16 Pro",
     "Description": "Smartphone for advanced photography and video.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/apple-iphone-16-pro.png",
     "Price": 4699,
     "StockQuantity": 8,
     "Specifications": "A18 Pro; 6.3-inch OLED; 128 GB storage",
@@ -128,7 +128,7 @@
   {
     "Name": "Samsung Galaxy S25",
     "Description": "Compact flagship Android smartphone.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/samsung-galaxy-s25.png",
     "Price": 3199,
     "StockQuantity": 12,
     "Specifications": "6.2-inch AMOLED; 120 Hz; 12 GB RAM; 128 GB storage; 4000 mAh",
@@ -142,7 +142,7 @@
   {
     "Name": "Samsung Galaxy S25 Ultra",
     "Description": "Large-screen smartphone with stylus support.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/samsung-galaxy-s25-ultra.png",
     "Price": 4899,
     "StockQuantity": 6,
     "Specifications": "6.9-inch AMOLED; 120 Hz; 12 GB RAM; 256 GB storage; 5000 mAh; S Pen",
@@ -156,7 +156,7 @@
   {
     "Name": "Google Pixel 9",
     "Description": "Android smartphone focused on photography.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/google-pixel-9.png",
     "Price": 2799,
     "StockQuantity": 10,
     "Specifications": "Tensor G4; 6.3-inch OLED; 128 GB storage",
@@ -170,7 +170,7 @@
   {
     "Name": "Samsung Galaxy A56",
     "Description": "Midrange Android smartphone for everyday use.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/samsung-galaxy-a56.png",
     "Price": 1599,
     "StockQuantity": 25,
     "Specifications": "6.7-inch AMOLED; 120 Hz; 8 GB RAM; 128 GB storage; 5000 mAh",
@@ -184,7 +184,7 @@
   {
     "Name": "Xiaomi Redmi Note 14 Pro 5G",
     "Description": "Value-oriented 5G smartphone.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/xiaomi-redmi-note-14-pro-5g.png",
     "Price": 1299,
     "StockQuantity": 18,
     "Specifications": "6.67-inch AMOLED; 120 Hz; exact memory configuration pending verification",
@@ -198,7 +198,7 @@
   {
     "Name": "Apple AirPods Pro 2",
     "Description": "Wireless earbuds for commuting and calls.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/apple-airpods-pro-2.png",
     "Price": 999,
     "StockQuantity": 20,
     "Specifications": "In-ear; active noise cancellation; Bluetooth",
@@ -212,7 +212,7 @@
   {
     "Name": "Apple AirPods Max",
     "Description": "Over-ear wireless headphones for music listening.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/apple-airpods-max.png",
     "Price": 2199,
     "StockQuantity": 4,
     "Specifications": "Over-ear; active noise cancellation; Bluetooth; connector variant pending verification",
@@ -226,7 +226,7 @@
   {
     "Name": "Sony WH-1000XM5",
     "Description": "Wireless over-ear headphones for travel and work.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/sony-wh-1000xm5.png",
     "Price": 1299,
     "StockQuantity": 8,
     "Specifications": "Bluetooth 5.2; active noise cancellation; up to 30 hours with noise cancellation",
@@ -240,7 +240,7 @@
   {
     "Name": "Bose QuietComfort Ultra",
     "Description": "Over-ear headphones designed for quiet listening.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/bose-quietcomfort-ultra.png",
     "Price": 1599,
     "StockQuantity": 6,
     "Specifications": "Over-ear; Bluetooth; active noise cancellation; generation pending verification",
@@ -254,7 +254,7 @@
   {
     "Name": "JBL Tune 770NC",
     "Description": "Affordable wireless over-ear headphones.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/jbl-tune-770nc.png",
     "Price": 349,
     "StockQuantity": 30,
     "Specifications": "Over-ear; Bluetooth; active noise cancellation",
@@ -268,7 +268,7 @@
   {
     "Name": "Samsung Galaxy Buds3 Pro",
     "Description": "Wireless earbuds for music and calls.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/samsung-galaxy-buds3-pro.png",
     "Price": 749,
     "StockQuantity": 15,
     "Specifications": "In-ear; Bluetooth; active noise cancellation",
@@ -282,7 +282,7 @@
   {
     "Name": "Sony WF-1000XM5",
     "Description": "Compact wireless earbuds for everyday listening.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/sony-wf-1000xm5.png",
     "Price": 899,
     "StockQuantity": 0,
     "Specifications": "In-ear; Bluetooth; active noise cancellation",
@@ -296,7 +296,7 @@
   {
     "Name": "Dell UltraSharp U2723QE",
     "Description": "High-resolution monitor for productivity.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/dell-ultrasharp-u2723qe.png",
     "Price": 2199,
     "StockQuantity": 7,
     "Specifications": "27-inch; 3840 x 2160; IPS Black; 60 Hz; USB-C",
@@ -310,7 +310,7 @@
   {
     "Name": "LG 27GP850-B",
     "Description": "High-refresh monitor for gaming.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/lg-27gp850-b.png",
     "Price": 1399,
     "StockQuantity": 10,
     "Specifications": "27-inch; 2560 x 1440; Nano IPS; 165 Hz",
@@ -324,7 +324,7 @@
   {
     "Name": "Samsung Odyssey G5 S27CG55",
     "Description": "Curved monitor for gaming.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/samsung-odyssey-g5-s27cg55.png",
     "Price": 1099,
     "StockQuantity": 12,
     "Specifications": "27-inch; 2560 x 1440; VA; 165 Hz",
@@ -338,7 +338,7 @@
   {
     "Name": "ASUS TUF Gaming VG249Q1A",
     "Description": "Full HD monitor for gaming.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/asus-tuf-gaming-vg249q1a.png",
     "Price": 799,
     "StockQuantity": 15,
     "Specifications": "23.8-inch; 1920 x 1080; IPS; up to 165 Hz",
@@ -352,7 +352,7 @@
   {
     "Name": "Dell S2421HN",
     "Description": "Compact monitor for office work.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/dell-s2421hn.png",
     "Price": 549,
     "StockQuantity": 20,
     "Specifications": "23.8-inch; 1920 x 1080; IPS; 75 Hz",
@@ -366,7 +366,7 @@
   {
     "Name": "LG 34WP65C-B",
     "Description": "Ultrawide monitor for multitasking.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/lg-34wp65c-b.png",
     "Price": 1699,
     "StockQuantity": 5,
     "Specifications": "34-inch; 3440 x 1440; VA; 160 Hz",
@@ -380,7 +380,7 @@
   {
     "Name": "Samsung Odyssey OLED G9 G95SC",
     "Description": "Super-ultrawide OLED gaming monitor.",
-    "ImageUrl": "/images/products/placeholder.svg",
+    "ImageUrl": "/images/products/samsung-odyssey-oled-g9-g95sc.png",
     "Price": 4999,
     "StockQuantity": 1,
     "Specifications": "49-inch; 5120 x 1440; OLED; 240 Hz",

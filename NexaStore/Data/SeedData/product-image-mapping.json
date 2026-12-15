@@ -1,0 +1,198 @@
+[
+  {
+    "ProductName": "Apple MacBook Air M4 13-inch",
+    "Category": "Laptops",
+    "OutputFileName": "apple-macbook-air-m4-13-inch.png",
+    "RelativeImageUrl": "/images/products/apple-macbook-air-m4-13-inch.png",
+    "ShortVisualNote": "Silver open laptop; blank screen."
+  },
+  {
+    "ProductName": "Apple MacBook Pro M4 14-inch",
+    "Category": "Laptops",
+    "OutputFileName": "apple-macbook-pro-m4-14-inch.png",
+    "RelativeImageUrl": "/images/products/apple-macbook-pro-m4-14-inch.png",
+    "ShortVisualNote": "Space-black open notebook; blank screen."
+  },
+  {
+    "ProductName": "Lenovo IdeaPad Slim 3",
+    "Category": "Laptops",
+    "OutputFileName": "lenovo-ideapad-slim-3.png",
+    "RelativeImageUrl": "/images/products/lenovo-ideapad-slim-3.png",
+    "ShortVisualNote": "Representative silver everyday notebook."
+  },
+  {
+    "ProductName": "ASUS Zenbook 14 OLED",
+    "Category": "Laptops",
+    "OutputFileName": "asus-zenbook-14-oled.png",
+    "RelativeImageUrl": "/images/products/asus-zenbook-14-oled.png",
+    "ShortVisualNote": "Representative thin dark-blue notebook."
+  },
+  {
+    "ProductName": "ASUS TUF Gaming A15",
+    "Category": "Laptops",
+    "OutputFileName": "asus-tuf-gaming-a15.png",
+    "RelativeImageUrl": "/images/products/asus-tuf-gaming-a15.png",
+    "ShortVisualNote": "Representative angular dark-gray gaming laptop."
+  },
+  {
+    "ProductName": "Dell Inspiron 15 3530",
+    "Category": "Laptops",
+    "OutputFileName": "dell-inspiron-15-3530.png",
+    "RelativeImageUrl": "/images/products/dell-inspiron-15-3530.png",
+    "ShortVisualNote": "Silver everyday notebook; blank screen."
+  },
+  {
+    "ProductName": "Lenovo Legion 5",
+    "Category": "Laptops",
+    "OutputFileName": "lenovo-legion-5.png",
+    "RelativeImageUrl": "/images/products/lenovo-legion-5.png",
+    "ShortVisualNote": "Representative dark gaming laptop; rear vents."
+  },
+  {
+    "ProductName": "Apple iPhone 16",
+    "Category": "Smartphones",
+    "OutputFileName": "apple-iphone-16.png",
+    "RelativeImageUrl": "/images/products/apple-iphone-16.png",
+    "ShortVisualNote": "Black phone; dual-camera rear view."
+  },
+  {
+    "ProductName": "Apple iPhone 16 Pro",
+    "Category": "Smartphones",
+    "OutputFileName": "apple-iphone-16-pro.png",
+    "RelativeImageUrl": "/images/products/apple-iphone-16-pro.png",
+    "ShortVisualNote": "Titanium phone; triple-camera rear view."
+  },
+  {
+    "ProductName": "Samsung Galaxy S25",
+    "Category": "Smartphones",
+    "OutputFileName": "samsung-galaxy-s25.png",
+    "RelativeImageUrl": "/images/products/samsung-galaxy-s25.png",
+    "ShortVisualNote": "Navy phone; three separate camera rings."
+  },
+  {
+    "ProductName": "Samsung Galaxy S25 Ultra",
+    "Category": "Smartphones",
+    "OutputFileName": "samsung-galaxy-s25-ultra.png",
+    "RelativeImageUrl": "/images/products/samsung-galaxy-s25-ultra.png",
+    "ShortVisualNote": "Titanium-gray phone; multiple rear camera rings."
+  },
+  {
+    "ProductName": "Google Pixel 9",
+    "Category": "Smartphones",
+    "OutputFileName": "google-pixel-9.png",
+    "RelativeImageUrl": "/images/products/google-pixel-9.png",
+    "ShortVisualNote": "Black phone; horizontal camera bar."
+  },
+  {
+    "ProductName": "Samsung Galaxy A56",
+    "Category": "Smartphones",
+    "OutputFileName": "samsung-galaxy-a56.png",
+    "RelativeImageUrl": "/images/products/samsung-galaxy-a56.png",
+    "ShortVisualNote": "Graphite phone; vertical camera island."
+  },
+  {
+    "ProductName": "Xiaomi Redmi Note 14 Pro 5G",
+    "Category": "Smartphones",
+    "OutputFileName": "xiaomi-redmi-note-14-pro-5g.png",
+    "RelativeImageUrl": "/images/products/xiaomi-redmi-note-14-pro-5g.png",
+    "ShortVisualNote": "Black phone; large rounded-square camera island."
+  },
+  {
+    "ProductName": "Apple AirPods Pro 2",
+    "Category": "Headphones",
+    "OutputFileName": "apple-airpods-pro-2.png",
+    "RelativeImageUrl": "/images/products/apple-airpods-pro-2.png",
+    "ShortVisualNote": "White silicone-tip earbud pair; no case."
+  },
+  {
+    "ProductName": "Apple AirPods Max",
+    "Category": "Headphones",
+    "OutputFileName": "apple-airpods-max.png",
+    "RelativeImageUrl": "/images/products/apple-airpods-max.png",
+    "ShortVisualNote": "Silver earcups; white mesh headband."
+  },
+  {
+    "ProductName": "Sony WH-1000XM5",
+    "Category": "Headphones",
+    "OutputFileName": "sony-wh-1000xm5.png",
+    "RelativeImageUrl": "/images/products/sony-wh-1000xm5.png",
+    "ShortVisualNote": "Black headset; slim headband and oval cups."
+  },
+  {
+    "ProductName": "Bose QuietComfort Ultra",
+    "Category": "Headphones",
+    "OutputFileName": "bose-quietcomfort-ultra.png",
+    "RelativeImageUrl": "/images/products/bose-quietcomfort-ultra.png",
+    "ShortVisualNote": "Representative black headset with metal yokes."
+  },
+  {
+    "ProductName": "JBL Tune 770NC",
+    "Category": "Headphones",
+    "OutputFileName": "jbl-tune-770nc.png",
+    "RelativeImageUrl": "/images/products/jbl-tune-770nc.png",
+    "ShortVisualNote": "Black headset with circular outer panels."
+  },
+  {
+    "ProductName": "Samsung Galaxy Buds3 Pro",
+    "Category": "Headphones",
+    "OutputFileName": "samsung-galaxy-buds3-pro.png",
+    "RelativeImageUrl": "/images/products/samsung-galaxy-buds3-pro.png",
+    "ShortVisualNote": "Silver blade-stem earbud pair; no case."
+  },
+  {
+    "ProductName": "Sony WF-1000XM5",
+    "Category": "Headphones",
+    "OutputFileName": "sony-wf-1000xm5.png",
+    "RelativeImageUrl": "/images/products/sony-wf-1000xm5.png",
+    "ShortVisualNote": "Black stemless earbud pair; bronze details."
+  },
+  {
+    "ProductName": "Dell UltraSharp U2723QE",
+    "Category": "Monitors",
+    "OutputFileName": "dell-ultrasharp-u2723qe.png",
+    "RelativeImageUrl": "/images/products/dell-ultrasharp-u2723qe.png",
+    "ShortVisualNote": "Blank monitor; rectangular silver pedestal."
+  },
+  {
+    "ProductName": "LG 27GP850-B",
+    "Category": "Monitors",
+    "OutputFileName": "lg-27gp850-b.png",
+    "RelativeImageUrl": "/images/products/lg-27gp850-b.png",
+    "ShortVisualNote": "Black monitor; V-shaped stand with red trim."
+  },
+  {
+    "ProductName": "Samsung Odyssey G5 S27CG55",
+    "Category": "Monitors",
+    "OutputFileName": "samsung-odyssey-g5-s27cg55.png",
+    "RelativeImageUrl": "/images/products/samsung-odyssey-g5-s27cg55.png",
+    "ShortVisualNote": "Curved black monitor; Y-shaped stand."
+  },
+  {
+    "ProductName": "ASUS TUF Gaming VG249Q1A",
+    "Category": "Monitors",
+    "OutputFileName": "asus-tuf-gaming-vg249q1a.png",
+    "RelativeImageUrl": "/images/products/asus-tuf-gaming-vg249q1a.png",
+    "ShortVisualNote": "Flat black monitor; angular V-shaped stand."
+  },
+  {
+    "ProductName": "Dell S2421HN",
+    "Category": "Monitors",
+    "OutputFileName": "dell-s2421hn.png",
+    "RelativeImageUrl": "/images/products/dell-s2421hn.png",
+    "ShortVisualNote": "Flat monitor; rectangular silver base."
+  },
+  {
+    "ProductName": "LG 34WP65C-B",
+    "Category": "Monitors",
+    "OutputFileName": "lg-34wp65c-b.png",
+    "RelativeImageUrl": "/images/products/lg-34wp65c-b.png",
+    "ShortVisualNote": "Curved ultrawide monitor; crescent base."
+  },
+  {
+    "ProductName": "Samsung Odyssey OLED G9 G95SC",
+    "Category": "Monitors",
+    "OutputFileName": "samsung-odyssey-oled-g9-g95sc.png",
+    "RelativeImageUrl": "/images/products/samsung-odyssey-oled-g9-g95sc.png",
+    "ShortVisualNote": "Curved super-ultrawide monitor; silver pedestal."
+  }
+]
