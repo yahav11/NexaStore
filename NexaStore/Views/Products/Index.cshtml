@@ -5,7 +5,28 @@
 }
 
 <h1 class="mb-4">Product Catalog</h1>
+<form asp-controller="Products"
+      asp-action="Index"
+      method="get"
+      class="d-flex gap-2 mb-4">
 
+    <input type="text"
+           name="search"
+           value="@ViewBag.Search"
+           class="form-control"
+           placeholder="Search products..." />
+
+    <button type="submit" class="btn btn-primary">
+        Search
+    </button>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-danger">
+        No products found.
+    </div>
+}
 <div class="row g-4">
     @foreach (var product in Model)
     {
