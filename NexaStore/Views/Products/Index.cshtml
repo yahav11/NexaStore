@@ -1,5 +1,37 @@
-﻿@{
+﻿@model IEnumerable<NexaStore.Models.Product>
+
+@{
     ViewData["Title"] = "Products";
 }
 
-<h1>Product Catalog</h1>
+<h1 class="mb-4">Product Catalog</h1>
+
+<div class="row g-4">
+    @foreach (var product in Model)
+    {
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">@product.Name</h5>
+
+                    <p class="card-text">
+                        @product.Category.Name
+                    </p>
+
+                    <p class="card-text">
+                        Price: @product.Price.ToString("N2") ₪
+                    </p>
+
+                    @if (product.StockQuantity > 0)
+                    {
+                        <p class="text-success">In Stock</p>
+                    }
+                    else
+                    {
+                        <p class="text-danger">Out of Stock</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
