@@ -13,8 +13,19 @@ namespace NexaStore.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? search)
+        public async Task<IActionResult> Index(
+     string? search,
+     int? categoryId,
+     decimal? minPrice,
+     decimal? maxPrice)
         {
+            if (minPrice.HasValue && maxPrice.HasValue &&
+             minPrice.Value > maxPrice.Value)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Minimum price cannot exceed maximum price.");
+            }
             var query = _context.Products
                 .Include(p => p.Category)
                 .Where(p => !p.IsHidden && !p.IsDeleted);
@@ -25,11 +36,36 @@ namespace NexaStore.Controllers
                     EF.Functions.ILike(p.Name, $"%{search.Trim()}%"));
             }
 
+            if (categoryId.HasValue)
+            {
+                query = query.Where(p =>
+                    p.CategoryId == categoryId.Value);
+            }
+
+            if (minPrice.HasValue)
+            {
+                query = query.Where(p =>
+                    p.Price >= minPrice.Value);
+            }
+
+            if (maxPrice.HasValue)
+            {
+                query = query.Where(p =>
+                    p.Price <= maxPrice.Value);
+            }
+
             var products = await query
                 .OrderBy(p => p.Name)
                 .ToListAsync();
 
             ViewBag.Search = search;
+            ViewBag.CategoryId = categoryId;
+            ViewBag.MinPrice = minPrice;
+            ViewBag.MaxPrice = maxPrice;
+
+            ViewBag.Categories = await _context.Categories
+                .OrderBy(c => c.Name)
+                .ToListAsync();
 
             return View(products);
         }
