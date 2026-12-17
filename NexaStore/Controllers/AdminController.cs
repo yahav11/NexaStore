@@ -172,6 +172,29 @@ namespace NexaStore.Controllers
             return RedirectToAction(nameof(Products));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var product = await _context.Products
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            if (!product.IsDeleted)
+            {
+                product.IsDeleted = true;
+                product.IsHidden = true;
+
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Products));
+        }
+
         private async Task LoadCategories(
             int? selectedCategoryId = null)
         {

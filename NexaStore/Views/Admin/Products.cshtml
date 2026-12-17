@@ -82,6 +82,25 @@
                             }
 
                         </form>
+
+                        <form asp-action="Delete"
+                              asp-route-id="@product.Id"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Are you sure you want to remove this product?');">
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm">
+                                Delete
+                            </button>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            Removed
+                        </span>
                     }
                 </td>
             </tr>
