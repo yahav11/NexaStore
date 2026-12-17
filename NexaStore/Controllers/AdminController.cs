@@ -195,6 +195,171 @@ namespace NexaStore.Controllers
             return RedirectToAction(nameof(Products));
         }
 
+        // Category Management
+
+        [HttpGet]
+        public async Task<IActionResult> Categories()
+        {
+            var categories = await _context.Categories
+                .Include(c => c.Products)
+                .OrderBy(c => c.Name)
+                .ToListAsync();
+
+            return View(categories);
+        }
+
+        [HttpGet]
+        public IActionResult CreateCategory()
+        {
+            return View(new AdminCategoryViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateCategory(
+            AdminCategoryViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            string name = model.Name.Trim();
+
+            bool nameExists = await _context.Categories
+                .AnyAsync(c => c.Name.ToLower() == name.ToLower());
+
+            if (nameExists)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Name),
+                    "A category with this name already exists.");
+
+                return View(model);
+            }
+
+            var category = new Category
+            {
+                Name = name
+            };
+
+            _context.Categories.Add(category);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Categories));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditCategory(int id)
+        {
+            var category = await _context.Categories
+                .FindAsync(id);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            var model = new AdminCategoryViewModel
+            {
+                Id = category.Id,
+                Name = category.Name
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditCategory(
+            int id, AdminCategoryViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            var category = await _context.Categories
+                .FindAsync(id);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            string name = model.Name.Trim();
+
+            bool nameExists = await _context.Categories
+                .AnyAsync(c => c.Id != id &&
+                    c.Name.ToLower() == name.ToLower());
+
+            if (nameExists)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Name),
+                    "A category with this name already exists.");
+
+                return View(model);
+            }
+
+            category.Name = name;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Categories));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteCategory(int id)
+        {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            var category = await _context.Categories
+                .FindAsync(id);
+
+            if (category == null)
+            {
+                return NotFound();
+            }
+
+            bool hasProducts = await _context.Products
+                .AnyAsync(p => p.CategoryId == id);
+
+            if (hasProducts)
+            {
+                TempData["ErrorMessage"] =
+                    "Cannot delete a category that contains products.";
+
+                return RedirectToAction(nameof(Categories));
+            }
+
+            int categoryCount = await _context.Categories
+                .CountAsync();
+
+            if (categoryCount <= 4)
+            {
+                TempData["ErrorMessage"] =
+                    "The store must contain at least four categories.";
+
+                return RedirectToAction(nameof(Categories));
+            }
+
+            _context.Categories.Remove(category);
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return RedirectToAction(nameof(Categories));
+        }
+
         private async Task LoadCategories(
             int? selectedCategoryId = null)
         {
