@@ -36,6 +36,7 @@
                 <td>@product.Category.Name</td>
                 <td>@product.Price.ToString("F2")</td>
                 <td>@product.StockQuantity</td>
+
                 <td>
                     @if (product.IsDeleted)
                     {
@@ -50,6 +51,7 @@
                         <span class="text-success">Visible</span>
                     }
                 </td>
+
                 <td>
                     @if (!product.IsDeleted)
                     {
@@ -58,6 +60,28 @@
                            class="btn btn-warning btn-sm">
                             Edit
                         </a>
+
+                        <form asp-action="ToggleVisibility"
+                              asp-route-id="@product.Id"
+                              method="post"
+                              class="d-inline">
+
+                            @if (product.IsHidden)
+                            {
+                                <button type="submit"
+                                        class="btn btn-success btn-sm">
+                                    Show
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit"
+                                        class="btn btn-secondary btn-sm">
+                                    Hide
+                                </button>
+                            }
+
+                        </form>
                     }
                 </td>
             </tr>

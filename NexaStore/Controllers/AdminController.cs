@@ -153,6 +153,25 @@ namespace NexaStore.Controllers
             return RedirectToAction(nameof(Products));
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleVisibility(int id)
+        {
+            var product = await _context.Products
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            product.IsHidden = !product.IsHidden;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Products));
+        }
+
         private async Task LoadCategories(
             int? selectedCategoryId = null)
         {
