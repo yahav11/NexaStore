@@ -23,6 +23,8 @@ namespace NexaStore.Controllers
             return View();
         }
 
+        // Product Management
+
         [HttpGet]
         public async Task<IActionResult> Products()
         {
@@ -77,6 +79,7 @@ namespace NexaStore.Controllers
             };
 
             _context.Products.Add(product);
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Products));
@@ -145,7 +148,8 @@ namespace NexaStore.Controllers
             product.Name = model.Name;
             product.Description = model.Description;
             product.ImageUrl = model.ImageUrl;
-            product.Specifications = model.Specifications ?? string.Empty;
+            product.Specifications =
+                model.Specifications ?? string.Empty;
             product.CategoryId = model.CategoryId;
 
             await _context.SaveChangesAsync();
@@ -190,6 +194,315 @@ namespace NexaStore.Controllers
                 product.IsHidden = true;
 
                 await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Products));
+        }
+
+        // Inventory Management
+
+        [HttpGet]
+        public async Task<IActionResult> Restock(int id)
+        {
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var model = new AdminRestockViewModel
+            {
+                Id = product.Id,
+                ProductName = product.Name,
+                CurrentStock = product.StockQuantity,
+                QuantityToAdd = 1
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Restock(
+            int id, AdminRestockViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            model.ProductName = product.Name;
+            model.CurrentStock = product.StockQuantity;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            int quantity = model.QuantityToAdd;
+
+            int updatedRows = await _context.Products
+                .Where(p => p.Id == id &&
+                    !p.IsDeleted &&
+                    p.StockQuantity <= int.MaxValue - quantity)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        p => p.StockQuantity,
+                        p => p.StockQuantity + quantity));
+
+            if (updatedRows == 0)
+            {
+                ModelState.AddModelError(
+                    nameof(model.QuantityToAdd),
+                    "Unable to update stock. The product may have been removed or the stock limit exceeded.");
+
+                return View(model);
+            }
+
+            return RedirectToAction(nameof(Products));
+        }
+
+        // Price Management
+
+        [HttpGet]
+        public async Task<IActionResult> UpdatePrice(int id)
+        {
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var model = new AdminPriceViewModel
+            {
+                Id = product.Id,
+                ProductName = product.Name,
+                CurrentPrice = product.Price,
+                NewPrice = product.Price
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdatePrice(
+            int id, AdminPriceViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            model.ProductName = product.Name;
+            model.CurrentPrice = product.Price;
+
+            if (decimal.Round(model.NewPrice, 2) != model.NewPrice)
+            {
+                ModelState.AddModelError(
+                    nameof(model.NewPrice),
+                    "Price must have at most two decimal places.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            int updatedRows = await _context.Products
+                .Where(p => p.Id == id &&
+                    !p.IsDeleted &&
+                    (p.DiscountPrice == null ||
+                     p.DiscountPrice < model.NewPrice))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(p => p.Price, model.NewPrice));
+
+            if (updatedRows == 0)
+            {
+                ModelState.AddModelError(
+                    nameof(model.NewPrice),
+                    "Unable to update price. The product may have been removed or the new price conflicts with an existing discount.");
+
+                return View(model);
+            }
+
+            return RedirectToAction(nameof(Products));
+        }
+
+        // Discount Management
+
+        [HttpGet]
+        public async Task<IActionResult> ManageDiscount(int id)
+        {
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            var model = new AdminDiscountViewModel
+            {
+                Id = product.Id,
+                ProductName = product.Name,
+                CurrentPrice = product.Price,
+                DiscountPrice = product.DiscountPrice,
+                DiscountStartDate = product.DiscountStartDate,
+                DiscountEndDate = product.DiscountEndDate
+            };
+
+            return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ManageDiscount(
+            int id, AdminDiscountViewModel model)
+        {
+            if (id != model.Id)
+            {
+                return BadRequest();
+            }
+
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted);
+
+            if (product == null)
+            {
+                return NotFound();
+            }
+
+            model.ProductName = product.Name;
+            model.CurrentPrice = product.Price;
+
+            if (model.DiscountPrice.HasValue)
+            {
+                decimal discountPrice = model.DiscountPrice.Value;
+
+                if (discountPrice >= product.Price)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.DiscountPrice),
+                        "Discount price must be lower than the base price.");
+                }
+
+                if (decimal.Round(discountPrice, 2) != discountPrice)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.DiscountPrice),
+                        "Price must have at most two decimal places.");
+                }
+            }
+
+            if (model.DiscountStartDate.HasValue &&
+                model.DiscountEndDate.HasValue)
+            {
+                var start = model.DiscountStartDate.Value;
+                var end = model.DiscountEndDate.Value;
+
+                if (end <= start)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.DiscountEndDate),
+                        "End date must be after the start date.");
+                }
+                else if (end - start > TimeSpan.FromDays(7))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.DiscountEndDate),
+                        "A discount cannot last more than seven days.");
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            decimal discount = model.DiscountPrice!.Value;
+
+            DateTime startUtc = DateTime.SpecifyKind(
+                model.DiscountStartDate!.Value,
+                DateTimeKind.Utc);
+
+            DateTime endUtc = DateTime.SpecifyKind(
+                model.DiscountEndDate!.Value,
+                DateTimeKind.Utc);
+
+            int updatedRows = await _context.Products
+                .Where(p => p.Id == id &&
+                    !p.IsDeleted &&
+                    p.Price > discount)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        p => p.DiscountPrice,
+                        (decimal?)discount)
+                    .SetProperty(
+                        p => p.DiscountStartDate,
+                        (DateTime?)startUtc)
+                    .SetProperty(
+                        p => p.DiscountEndDate,
+                        (DateTime?)endUtc));
+
+            if (updatedRows == 0)
+            {
+                ModelState.AddModelError(
+                    nameof(model.DiscountPrice),
+                    "Unable to save discount. The product may have been removed or its base price changed.");
+
+                return View(model);
+            }
+
+            return RedirectToAction(nameof(Products));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveDiscount(int id)
+        {
+            int updatedRows = await _context.Products
+                .Where(p => p.Id == id && !p.IsDeleted)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(
+                        p => p.DiscountPrice,
+                        (decimal?)null)
+                    .SetProperty(
+                        p => p.DiscountStartDate,
+                        (DateTime?)null)
+                    .SetProperty(
+                        p => p.DiscountEndDate,
+                        (DateTime?)null));
+
+            if (updatedRows == 0)
+            {
+                return NotFound();
             }
 
             return RedirectToAction(nameof(Products));
