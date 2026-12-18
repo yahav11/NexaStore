@@ -20,7 +20,8 @@
             <th>ID</th>
             <th>Name</th>
             <th>Category</th>
-            <th>Price</th>
+            <th>Base Price</th>
+            <th>Discount</th>
             <th>Stock</th>
             <th>Status</th>
             <th>Actions</th>
@@ -35,6 +36,38 @@
                 <td>@product.Name</td>
                 <td>@product.Category.Name</td>
                 <td>@product.Price.ToString("F2")</td>
+
+                <td>
+                    @if (product.DiscountPrice.HasValue)
+                    {
+                        <strong>
+                            @product.DiscountPrice.Value.ToString("F2")
+                        </strong>
+
+                        <br />
+
+                        <small>
+                            From:
+                            @product.DiscountStartDate?.ToString("dd/MM/yyyy HH:mm")
+
+                            <br />
+
+                            To:
+                            @product.DiscountEndDate?.ToString("dd/MM/yyyy HH:mm")
+
+                            <br />
+
+                            (UTC)
+                        </small>
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            No discount
+                        </span>
+                    }
+                </td>
+
                 <td>@product.StockQuantity</td>
 
                 <td>
@@ -57,8 +90,26 @@
                     {
                         <a asp-action="Edit"
                            asp-route-id="@product.Id"
-                           class="btn btn-warning btn-sm">
+                           class="btn btn-warning btn-sm mb-1">
                             Edit
+                        </a>
+
+                        <a asp-action="Restock"
+                           asp-route-id="@product.Id"
+                           class="btn btn-primary btn-sm mb-1">
+                            Restock
+                        </a>
+
+                        <a asp-action="UpdatePrice"
+                           asp-route-id="@product.Id"
+                           class="btn btn-info btn-sm mb-1">
+                            Update Price
+                        </a>
+
+                        <a asp-action="ManageDiscount"
+                           asp-route-id="@product.Id"
+                           class="btn btn-outline-primary btn-sm mb-1">
+                            Manage Discount
                         </a>
 
                         <form asp-action="ToggleVisibility"
@@ -69,14 +120,14 @@
                             @if (product.IsHidden)
                             {
                                 <button type="submit"
-                                        class="btn btn-success btn-sm">
+                                        class="btn btn-success btn-sm mb-1">
                                     Show
                                 </button>
                             }
                             else
                             {
                                 <button type="submit"
-                                        class="btn btn-secondary btn-sm">
+                                        class="btn btn-secondary btn-sm mb-1">
                                     Hide
                                 </button>
                             }
@@ -90,7 +141,7 @@
                               onsubmit="return confirm('Are you sure you want to remove this product?');">
 
                             <button type="submit"
-                                    class="btn btn-danger btn-sm">
+                                    class="btn btn-danger btn-sm mb-1">
                                 Delete
                             </button>
 
