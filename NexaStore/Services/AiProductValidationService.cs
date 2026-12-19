@@ -8,9 +8,34 @@ namespace NexaStore.Services
             GroqResponseViewModel aiResponse,
             List<AiProductViewModel> availableProducts)
         {
+            var validatedProducts = new List<AiProductViewModel>();
+
             int maxProducts = aiResponse.IsComparison ? 2 : 3;
 
-            var validatedProducts = new List<AiProductViewModel>();
+            if (aiResponse.MinBudget.HasValue &&
+                aiResponse.MinBudget.Value < 0)
+            {
+                return validatedProducts;
+            }
+
+            if (aiResponse.MaxBudget.HasValue &&
+                aiResponse.MaxBudget.Value < 0)
+            {
+                return validatedProducts;
+            }
+
+            if (aiResponse.MinBudget.HasValue &&
+                aiResponse.MaxBudget.HasValue &&
+                aiResponse.MinBudget.Value >
+                aiResponse.MaxBudget.Value)
+            {
+                return validatedProducts;
+            }
+
+            if (aiResponse.ProductIds == null)
+            {
+                return validatedProducts;
+            }
 
             foreach (int productId in aiResponse.ProductIds.Distinct())
             {
@@ -18,10 +43,34 @@ namespace NexaStore.Services
                     p => p.Id == productId &&
                          p.StockQuantity > 0);
 
-                if (product != null)
+                if (product == null)
                 {
-                    validatedProducts.Add(product);
+                    continue;
                 }
+
+                if (aiResponse.MaxBudget.HasValue &&
+                    product.CurrentPrice > aiResponse.MaxBudget.Value)
+                {
+                    continue;
+                }
+
+                if (aiResponse.MinBudget.HasValue &&
+                    product.CurrentPrice < aiResponse.MinBudget.Value)
+                {
+                    continue;
+                }
+
+                if (!string.IsNullOrWhiteSpace(
+                    aiResponse.RequestedCategory) &&
+                    !string.Equals(
+                        product.CategoryName,
+                        aiResponse.RequestedCategory.Trim(),
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                validatedProducts.Add(product);
 
                 if (validatedProducts.Count == maxProducts)
                 {

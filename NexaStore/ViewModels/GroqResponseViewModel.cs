@@ -12,5 +12,14 @@ namespace NexaStore.ViewModels
 
         [JsonPropertyName("is_comparison")]
         public bool IsComparison { get; set; }
+
+        [JsonPropertyName("max_budget")]
+        public decimal? MaxBudget { get; set; }
+
+        [JsonPropertyName("min_budget")]
+        public decimal? MinBudget { get; set; }
+
+        [JsonPropertyName("requested_category")]
+        public string? RequestedCategory { get; set; }
     }
 }
