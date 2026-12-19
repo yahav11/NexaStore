@@ -1,0 +1,52 @@
+@model IEnumerable<NexaStore.ViewModels.AdminCustomerViewModel>
+
+@{
+    ViewData["Title"] = "Manage Customers";
+}
+
+<h1>Manage Customers</h1>
+
+<a asp-controller="Admin"
+   asp-action="Index"
+   class="btn btn-secondary mb-3">
+    Back to Dashboard
+</a>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No customers found.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>User Name</th>
+                <th>Email</th>
+                <th>Total Orders</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var customer in Model)
+            {
+                <tr>
+                    <td>@customer.UserName</td>
+                    <td>@customer.Email</td>
+                    <td>@customer.OrderCount</td>
+
+                    <td>
+                        <a asp-action="CustomerOrders"
+                           asp-route-id="@customer.Id"
+                           class="btn btn-primary btn-sm">
+                            View Orders
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

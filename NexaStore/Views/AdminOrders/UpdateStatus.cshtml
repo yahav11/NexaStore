@@ -1,0 +1,61 @@
+@model NexaStore.ViewModels.AdminOrderStatusViewModel
+
+@{
+    ViewData["Title"] = "Update Order Status";
+}
+
+<h1>Update Order Status</h1>
+
+<p>
+    <strong>Order ID:</strong>
+    @Model.Id
+</p>
+
+<p>
+    <strong>Current Status:</strong>
+    @ViewBag.CurrentStatus
+</p>
+
+<form asp-action="UpdateStatus"
+      asp-route-id="@Model.Id"
+      method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger">
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="NewStatus"
+               class="form-label">
+        </label>
+
+        <select asp-for="NewStatus"
+                asp-items="ViewBag.AllowedStatuses"
+                class="form-select">
+
+            <option value="">Select status</option>
+
+        </select>
+
+        <span asp-validation-for="NewStatus"
+              class="text-danger">
+        </span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Update Status
+    </button>
+
+    <a asp-action="OrderDetails"
+       asp-route-id="@Model.Id"
+       class="btn btn-secondary">
+        Cancel
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

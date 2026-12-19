@@ -4,12 +4,28 @@
 
 <h1>Admin Dashboard</h1>
 
-<p>Welcome to the administration panel.</p>
+<p>Welcome to the NexaStore administration panel.</p>
 
-<a asp-action="Products" class="btn btn-primary">
+<a asp-controller="Admin"
+   asp-action="Products"
+   class="btn btn-primary mb-3">
     Manage Products
 </a>
 
-<a asp-action="Categories" class="btn btn-primary">
+<a asp-controller="Admin"
+   asp-action="Categories"
+   class="btn btn-primary mb-3">
     Manage Categories
+</a>
+
+<a asp-controller="AdminOrders"
+   asp-action="Customers"
+   class="btn btn-primary mb-3">
+    Manage Customers
+</a>
+
+<a asp-controller="AdminOrders"
+   asp-action="Orders"
+   class="btn btn-primary mb-3">
+    Manage Orders
 </a>

@@ -1,0 +1,157 @@
+@model NexaStore.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<h1>Order Details</h1>
+
+<a asp-action="Orders"
+   class="btn btn-secondary mb-3">
+    Back to Orders
+</a>
+
+<a asp-action="CustomerOrders"
+   asp-route-id="@Model.UserId"
+   class="btn btn-outline-secondary mb-3">
+    Customer Order History
+</a>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h4>Order #@Model.Id</h4>
+
+        <p>
+            <strong>Customer:</strong>
+            @Model.User.UserName
+        </p>
+
+        <p>
+            <strong>Email:</strong>
+            @Model.User.Email
+        </p>
+
+        <p>
+            <strong>Order Date (UTC):</strong>
+            @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            @Model.Status
+        </p>
+
+        @if (Model.Status != NexaStore.Models.OrderStatus.Delivered)
+        {
+            <a asp-action="UpdateStatus"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary mb-3">
+                Update Status
+            </a>
+        }
+        else
+        {
+            <p class="text-success">
+                This order has been delivered.
+            </p>
+        }
+
+        <p class="mb-0">
+            <strong>Total Price:</strong>
+            @Model.TotalPrice.ToString("F2")
+        </p>
+
+    </div>
+</div>
+
+<h3>Order Items</h3>
+
+@if (!Model.OrderItems.Any())
+{
+    <div class="alert alert-info">
+        No items found in this order.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Discount Price</th>
+                <th>Paid Unit Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model.OrderItems)
+            {
+                decimal paidUnitPrice =
+                    item.DiscountPrice ?? item.UnitPrice;
+
+                decimal subtotal =
+                    paidUnitPrice * item.Quantity;
+
+                <tr>
+                    <td>@item.ProductName</td>
+
+                    <td>@item.Quantity</td>
+
+                    <td>
+                        @if (item.DiscountPrice.HasValue)
+                        {
+                            <del>
+                                @item.UnitPrice.ToString("F2")
+                            </del>
+                        }
+                        else
+                        {
+                            @item.UnitPrice.ToString("F2")
+                        }
+                    </td>
+
+                    <td>
+                        @if (item.DiscountPrice.HasValue)
+                        {
+                            @item.DiscountPrice.Value.ToString("F2")
+                        }
+                        else
+                        {
+                            <span class="text-muted">
+                                No discount
+                            </span>
+                        }
+                    </td>
+
+                    <td>@paidUnitPrice.ToString("F2")</td>
+
+                    <td>@subtotal.ToString("F2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="text-end mt-3">
+    <h4>
+        Total: @Model.TotalPrice.ToString("F2")
+    </h4>
+</div>
