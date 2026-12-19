@@ -1,0 +1,93 @@
+@{
+    ViewData["Title"] = "AI Shopping Assistant";
+}
+
+<div class="container mt-4">
+
+    <h1>AI Shopping Assistant</h1>
+
+    <p class="text-muted">
+        Find the right products, compare specifications,
+        and get recommendations based on your needs.
+    </p>
+
+    <div class="card mb-3">
+
+        <div class="card-header">
+            NexaStore AI Assistant
+        </div>
+
+        <div id="chatMessages"
+             class="card-body"
+             style="height: 350px; overflow-y: auto;"
+             aria-live="polite">
+
+            <div class="alert alert-light border">
+                <strong>AI Assistant</strong>
+
+                <p class="mb-0">
+                    Welcome to NexaStore!
+                    How can I help you find your next product?
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <form id="aiChatForm"
+          asp-controller="AiChat"
+          asp-action="Ask"
+          asp-antiforgery="true"
+          method="post">
+
+        <div class="input-group">
+
+            <input type="text"
+                   id="question"
+                   name="Question"
+                   class="form-control"
+                   placeholder="Ask about products, prices or specifications..."
+                   maxlength="1000"
+                   required />
+
+            <button type="submit"
+                    id="sendButton"
+                    class="btn btn-primary">
+                Send
+            </button>
+
+        </div>
+
+    </form>
+
+    <div id="loadingMessage"
+         class="text-muted mt-3 d-none">
+
+        <span class="spinner-border spinner-border-sm"
+              role="status">
+        </span>
+
+        Finding the best products for you...
+
+    </div>
+
+    <div class="mt-4">
+
+        <h5>Try asking:</h5>
+
+        <ul class="text-muted">
+            <li>Recommend a laptop within my budget.</li>
+            <li>Compare two smartphones.</li>
+            <li>Which headphones are currently in stock?</li>
+            <li>Find a monitor with a high refresh rate.</li>
+        </ul>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/ai-chat.js"
+            asp-append-version="true"></script>
+}
