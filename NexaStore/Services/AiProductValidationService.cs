@@ -4,6 +4,25 @@ namespace NexaStore.Services
 {
     public class AiProductValidationService
     {
+        public List<int> GetAllowedProductIds(
+            GroqResponseViewModel aiResponse,
+            List<AiProductViewModel> originalCatalog)
+        {
+            if (aiResponse.ProductIds == null)
+            {
+                return new List<int>();
+            }
+
+            var allowedIds = originalCatalog
+                .Select(p => p.Id)
+                .ToHashSet();
+
+            return aiResponse.ProductIds
+                .Where(id => allowedIds.Contains(id))
+                .Distinct()
+                .ToList();
+        }
+
         public List<AiProductViewModel> ValidateProducts(
             GroqResponseViewModel aiResponse,
             List<AiProductViewModel> availableProducts)

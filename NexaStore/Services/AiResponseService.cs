@@ -14,18 +14,33 @@ namespace NexaStore.Services
 
             string message;
 
-            if (validatedProducts.Count == 0)
+            if (aiResponse.IsComparison && !isComparison)
+            {
+                message = "No matching pair of available products " +
+                          "was found for comparison. " +
+                          "Try changing your requirements.";
+            }
+            else if (validatedProducts.Count == 0)
             {
                 message = "No matching available products were found. " +
                           "Try changing your requirements.";
             }
             else if (isComparison)
             {
-                message = "Here is a comparison of two matching products.";
+                message = "Here is a comparison of " +
+                          $"{validatedProducts[0].Name} and " +
+                          $"{validatedProducts[1].Name}, " +
+                          "based on our current catalog.";
+            }
+            else if (validatedProducts.Count == 1)
+            {
+                message = $"I found {validatedProducts[0].Name} " +
+                          "matching your request.";
             }
             else
             {
-                message = "Here are the products matching your request.";
+                message = $"I found {validatedProducts.Count} " +
+                          "products matching your request.";
             }
 
             return new AiChatResponseViewModel
