@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -372,6 +373,7 @@ namespace NexaStore.Controllers
                 Id = product.Id,
                 ProductName = product.Name,
                 CurrentPrice = product.Price,
+                HasSavedDiscount = product.DiscountPrice.HasValue,
                 DiscountPrice = product.DiscountPrice,
                 DiscountStartDate = product.DiscountStartDate,
                 DiscountEndDate = product.DiscountEndDate
@@ -401,6 +403,7 @@ namespace NexaStore.Controllers
 
             model.ProductName = product.Name;
             model.CurrentPrice = product.Price;
+            model.HasSavedDiscount = product.DiscountPrice.HasValue;
 
             if (model.DiscountPrice.HasValue)
             {

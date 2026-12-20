@@ -1,77 +1,281 @@
+
 @model NexaStore.ViewModels.AdminCustomerOrdersViewModel
 
 @{
     ViewData["Title"] = "Customer Order History";
 }
 
-<h1>Customer Order History</h1>
+<style>
+    .admin-customer-orders {
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<a asp-action="Customers"
-   class="btn btn-secondary mb-3">
-    Back to Customers
-</a>
+    .admin-customer-orders h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<div class="card mb-3">
-    <div class="card-body">
-        <p>
-            <strong>Customer:</strong>
-            @Model.CustomerName
+    .orders-description {
+        color: #666666;
+        margin-bottom: 25px;
+    }
+
+    .orders-toolbar {
+        margin-bottom: 25px;
+    }
+
+    .order-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 25px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .order-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .order-button-secondary {
+        background-color: #E8E8E8;
+    }
+
+    .order-button-secondary:hover {
+        background-color: #DCDCDC;
+    }
+
+    .customer-summary {
+        background-color: #D5EFFB;
+        border-radius: 24px;
+        padding: 25px;
+        margin-bottom: 25px;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-label {
+        color: #555555;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-weight: 500;
+        margin-bottom: 15px;
+    }
+
+    .summary-count {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+
+    .orders-table-container {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 18px;
+        overflow-x: auto;
+    }
+
+    .orders-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .orders-table th {
+        padding: 15px 10px;
+        text-align: left;
+        border-bottom: 2px solid #DDDDDD;
+        font-weight: 600;
+    }
+
+    .orders-table td {
+        padding: 18px 10px;
+        border-bottom: 1px solid #DDDDDD;
+        vertical-align: middle;
+    }
+
+    .orders-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-status {
+        display: inline-block;
+        background-color: #E3E3E3;
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .status-Pending {
+        background-color: #FFF0CC;
+        color: #854D0E;
+    }
+
+    .status-Processing {
+        background-color: #D5EFFB;
+        color: #164E63;
+    }
+
+    .status-Shipped {
+        background-color: #DCE7FA;
+        color: #1E40AF;
+    }
+
+    .status-Delivered {
+        background-color: #DFF2E4;
+        color: #166534;
+    }
+
+    .orders-empty {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 40px 25px;
+        text-align: center;
+    }
+
+    .orders-empty h2 {
+        font-size: 22px;
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
+
+    .orders-empty p {
+        color: #666666;
+        margin-bottom: 0;
+    }
+</style>
+
+<div class="admin-customer-orders">
+
+    <h1>Customer Order History</h1>
+
+    <p class="orders-description">
+        View customer information and previous orders.
+    </p>
+
+    <div class="orders-toolbar">
+
+        <a asp-action="Customers"
+           class="order-button order-button-secondary">
+            Back to Customers
+        </a>
+
+    </div>
+
+    <div class="customer-summary">
+
+        <div class="row">
+
+            <div class="col-12 col-md-6">
+
+                <p class="summary-label">
+                    Customer
+                </p>
+
+                <p class="summary-value">
+                    @Model.CustomerName
+                </p>
+
+            </div>
+
+            <div class="col-12 col-md-6">
+
+                <p class="summary-label">
+                    Email
+                </p>
+
+                <p class="summary-value">
+                    @Model.CustomerEmail
+                </p>
+
+            </div>
+
+        </div>
+
+        <hr />
+
+        <p class="summary-label">
+            Total Orders
         </p>
 
-        <p>
-            <strong>Email:</strong>
-            @Model.CustomerEmail
-        </p>
-
-        <p class="mb-0">
-            <strong>Total Orders:</strong>
+        <p class="summary-count">
             @Model.Orders.Count
         </p>
+
     </div>
+
+    @if (!Model.Orders.Any())
+    {
+        <div class="orders-empty">
+
+            <h2>No orders yet</h2>
+
+            <p>This customer has no orders yet.</p>
+
+        </div>
+    }
+    else
+    {
+        <div class="orders-table-container">
+
+            <table class="orders-table">
+
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Order Date (UTC)</th>
+                        <th>Total Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        <tr>
+
+                            <td>@order.Id</td>
+
+                            <td>
+                                @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                @order.TotalPrice.ToString("F2")
+                            </td>
+
+                            <td>
+                                <span class="order-status status-@(order.Status)">
+                                    @order.Status
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-action="OrderDetails"
+                                   asp-route-id="@order.Id"
+                                   class="order-button">
+                                    View Details
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
 </div>
-
-@if (!Model.Orders.Any())
-{
-    <div class="alert alert-info">
-        This customer has no orders yet.
-    </div>
-}
-else
-{
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Order ID</th>
-                <th>Order Date (UTC)</th>
-                <th>Total Price</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var order in Model.Orders)
-            {
-                <tr>
-                    <td>@order.Id</td>
-
-                    <td>
-                        @order.OrderDate.ToString("dd/MM/yyyy HH:mm")
-                    </td>
-
-                    <td>@order.TotalPrice.ToString("F2")</td>
-
-                    <td>@order.Status</td>
-
-                    <td>
-                        <a asp-action="OrderDetails"
-                           asp-route-id="@order.Id"
-                           class="btn btn-primary btn-sm">
-                            View Details
-                        </a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}

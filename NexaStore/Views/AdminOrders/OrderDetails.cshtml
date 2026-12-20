@@ -1,157 +1,450 @@
+
 @model NexaStore.Models.Order
 
 @{
     ViewData["Title"] = "Order Details";
 }
 
-<h1>Order Details</h1>
+<style>
+    .admin-order-details {
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<a asp-action="Orders"
-   class="btn btn-secondary mb-3">
-    Back to Orders
-</a>
+    .admin-order-details h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<a asp-action="CustomerOrders"
-   asp-route-id="@Model.UserId"
-   class="btn btn-outline-secondary mb-3">
-    Customer Order History
-</a>
+    .orders-description {
+        color: #666666;
+        margin-bottom: 25px;
+    }
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
+    .orders-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .order-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 25px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .order-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .order-button-secondary {
+        background-color: #E8E8E8;
+    }
+
+    .order-button-secondary:hover {
+        background-color: #DCDCDC;
+    }
+
+    .order-button-white {
+        background-color: #FFFFFF;
+    }
+
+    .order-button-white:hover {
+        background-color: #F3F3F3;
+    }
+
+    .order-summary {
+        background-color: #D5EFFB;
+        border-radius: 24px;
+        padding: 28px;
+        margin-bottom: 30px;
+        overflow-wrap: anywhere;
+    }
+
+    .order-summary-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .order-summary-header h2 {
+        font-size: 26px;
+        font-weight: 500;
+        margin: 0;
+    }
+
+    .summary-label {
+        color: #555555;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .summary-value {
+        font-weight: 500;
+        margin-bottom: 18px;
+    }
+
+    .summary-price {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .order-status {
+        display: inline-block;
+        background-color: #E3E3E3;
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .status-Pending {
+        background-color: #FFF0CC;
+        color: #854D0E;
+    }
+
+    .status-Processing {
+        background-color: #D5EFFB;
+        color: #164E63;
+    }
+
+    .status-Shipped {
+        background-color: #DCE7FA;
+        color: #1E40AF;
+    }
+
+    .status-Delivered {
+        background-color: #DFF2E4;
+        color: #166534;
+    }
+
+    .order-summary .order-status {
+        border: 1px solid #FFFFFF;
+    }
+
+    .order-message {
+        border-radius: 16px;
+    }
+
+    .items-heading {
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .items-table-container {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 18px;
+        overflow-x: auto;
+    }
+
+    .items-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .items-table th {
+        padding: 15px 10px;
+        text-align: left;
+        border-bottom: 2px solid #DDDDDD;
+        font-weight: 600;
+    }
+
+    .items-table td {
+        padding: 18px 10px;
+        border-bottom: 1px solid #DDDDDD;
+        vertical-align: middle;
+    }
+
+    .items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .item-name {
+        font-weight: 500;
+    }
+
+    .item-price {
+        white-space: nowrap;
+    }
+
+    .item-original-price {
+        color: #777777;
+    }
+
+    .item-paid-price {
+        font-weight: 600;
+    }
+
+    .items-empty {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 35px;
+        text-align: center;
+        color: #666666;
+    }
+
+    .order-total-container {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 25px;
+    }
+
+    .order-total {
+        background-color: #D5EFFB;
+        border-radius: 20px;
+        padding: 20px 30px;
+        min-width: 200px;
+        text-align: right;
+    }
+
+    .order-total-label {
+        color: #555555;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .order-total-price {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+</style>
+
+<div class="admin-order-details">
+
+    <h1>Order Details</h1>
+
+    <p class="orders-description">
+        View order information, purchased items and status.
+    </p>
+
+    <div class="orders-toolbar">
+
+        <a asp-action="Orders"
+           class="order-button order-button-secondary">
+            Back to Orders
+        </a>
+
+        <a asp-action="CustomerOrders"
+           asp-route-id="@Model.UserId"
+           class="order-button order-button-secondary">
+            Customer Order History
+        </a>
+
     </div>
-}
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
-    </div>
-}
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success order-message">
+            @TempData["SuccessMessage"]
+        </div>
+    }
 
-<div class="card mb-4">
-    <div class="card-body">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger order-message">
+            @TempData["ErrorMessage"]
+        </div>
+    }
 
-        <h4>Order #@Model.Id</h4>
+    <div class="order-summary">
 
-        <p>
-            <strong>Customer:</strong>
-            @Model.User.UserName
+        <div class="order-summary-header">
+
+            <h2>Order #@Model.Id</h2>
+
+            <span class="order-status status-@(Model.Status)">
+                @Model.Status
+            </span>
+
+        </div>
+
+        <hr />
+
+        <div class="row">
+
+            <div class="col-12 col-md-6">
+
+                <p class="summary-label">
+                    Customer
+                </p>
+
+                <p class="summary-value">
+                    @Model.User.UserName
+                </p>
+
+            </div>
+
+            <div class="col-12 col-md-6">
+
+                <p class="summary-label">
+                    Email
+                </p>
+
+                <p class="summary-value">
+                    @Model.User.Email
+                </p>
+
+            </div>
+
+            <div class="col-12 col-md-6">
+
+                <p class="summary-label">
+                    Order Date (UTC)
+                </p>
+
+                <p class="summary-value">
+                    @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
+                </p>
+
+            </div>
+
+        </div>
+
+        <p class="summary-label">
+            Total Price
         </p>
 
-        <p>
-            <strong>Email:</strong>
-            @Model.User.Email
-        </p>
-
-        <p>
-            <strong>Order Date (UTC):</strong>
-            @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")
-        </p>
-
-        <p>
-            <strong>Status:</strong>
-            @Model.Status
+        <p class="summary-price">
+            @Model.TotalPrice.ToString("F2")
         </p>
 
         @if (Model.Status != NexaStore.Models.OrderStatus.Delivered)
         {
             <a asp-action="UpdateStatus"
                asp-route-id="@Model.Id"
-               class="btn btn-primary mb-3">
+               class="order-button order-button-white">
                 Update Status
             </a>
         }
         else
         {
-            <p class="text-success">
+            <p class="text-success mb-0">
                 This order has been delivered.
             </p>
         }
 
-        <p class="mb-0">
-            <strong>Total Price:</strong>
-            @Model.TotalPrice.ToString("F2")
-        </p>
+    </div>
+
+    <h3 class="items-heading">
+        Order Items
+    </h3>
+
+    @if (!Model.OrderItems.Any())
+    {
+        <div class="items-empty">
+            No items found in this order.
+        </div>
+    }
+    else
+    {
+        <div class="items-table-container">
+
+            <table class="items-table">
+
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Discount Price</th>
+                        <th>Paid Unit Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        decimal paidUnitPrice =
+                            item.DiscountPrice ?? item.UnitPrice;
+
+                        decimal subtotal =
+                            paidUnitPrice * item.Quantity;
+
+                        <tr>
+
+                            <td class="item-name">
+                                @item.ProductName
+                            </td>
+
+                            <td>
+                                @item.Quantity
+                            </td>
+
+                            <td class="item-price">
+                                @if (item.DiscountPrice.HasValue)
+                                {
+                                    <del class="item-original-price">
+                                        @item.UnitPrice.ToString("F2")
+                                    </del>
+                                }
+                                else
+                                {
+                                    @item.UnitPrice.ToString("F2")
+                                }
+                            </td>
+
+                            <td class="item-price">
+                                @if (item.DiscountPrice.HasValue)
+                                {
+                                    @item.DiscountPrice.Value.ToString("F2")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        No discount
+                                    </span>
+                                }
+                            </td>
+
+                            <td class="item-price item-paid-price">
+                                @paidUnitPrice.ToString("F2")
+                            </td>
+
+                            <td class="item-price item-paid-price">
+                                @subtotal.ToString("F2")
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+    <div class="order-total-container">
+
+        <div class="order-total">
+
+            <p class="order-total-label">
+                Total
+            </p>
+
+            <p class="order-total-price">
+                @Model.TotalPrice.ToString("F2")
+            </p>
+
+        </div>
 
     </div>
-</div>
 
-<h3>Order Items</h3>
-
-@if (!Model.OrderItems.Any())
-{
-    <div class="alert alert-info">
-        No items found in this order.
-    </div>
-}
-else
-{
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>Product Name</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Discount Price</th>
-                <th>Paid Unit Price</th>
-                <th>Subtotal</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var item in Model.OrderItems)
-            {
-                decimal paidUnitPrice =
-                    item.DiscountPrice ?? item.UnitPrice;
-
-                decimal subtotal =
-                    paidUnitPrice * item.Quantity;
-
-                <tr>
-                    <td>@item.ProductName</td>
-
-                    <td>@item.Quantity</td>
-
-                    <td>
-                        @if (item.DiscountPrice.HasValue)
-                        {
-                            <del>
-                                @item.UnitPrice.ToString("F2")
-                            </del>
-                        }
-                        else
-                        {
-                            @item.UnitPrice.ToString("F2")
-                        }
-                    </td>
-
-                    <td>
-                        @if (item.DiscountPrice.HasValue)
-                        {
-                            @item.DiscountPrice.Value.ToString("F2")
-                        }
-                        else
-                        {
-                            <span class="text-muted">
-                                No discount
-                            </span>
-                        }
-                    </td>
-
-                    <td>@paidUnitPrice.ToString("F2")</td>
-
-                    <td>@subtotal.ToString("F2")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
-<div class="text-end mt-3">
-    <h4>
-        Total: @Model.TotalPrice.ToString("F2")
-    </h4>
 </div>

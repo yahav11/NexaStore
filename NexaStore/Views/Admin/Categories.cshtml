@@ -1,65 +1,218 @@
+
 @model IEnumerable<NexaStore.Models.Category>
 
 @{
     ViewData["Title"] = "Manage Categories";
 }
 
-<h1>Manage Categories</h1>
+<style>
+    .admin-categories {
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<a asp-action="Index" class="btn btn-secondary mb-3">
-    Back to Dashboard
-</a>
+    .admin-categories h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<a asp-action="CreateCategory" class="btn btn-primary mb-3">
-    Add Category
-</a>
+    .categories-description {
+        color: #666666;
+        margin-bottom: 25px;
+    }
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
+    .categories-toolbar {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .category-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 25px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .category-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .category-button-secondary {
+        background-color: #E8E8E8;
+    }
+
+    .category-button-secondary:hover {
+        background-color: #DCDCDC;
+    }
+
+    .category-button-danger {
+        background-color: #FCE0E0;
+        color: #991B1B;
+    }
+
+    .category-button-danger:hover {
+        background-color: #F8CACA;
+        color: #991B1B;
+    }
+
+    .categories-table-container {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 18px;
+        overflow-x: auto;
+    }
+
+    .categories-table {
+        width: 100%;
+        min-width: 500px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .categories-table th {
+        padding: 15px 10px;
+        text-align: left;
+        border-bottom: 2px solid #DDDDDD;
+        font-weight: 600;
+    }
+
+    .categories-table td {
+        padding: 18px 10px;
+        border-bottom: 1px solid #DDDDDD;
+        vertical-align: middle;
+    }
+
+    .categories-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .category-name {
+        font-weight: 500;
+    }
+
+    .category-count {
+        display: inline-block;
+        background-color: #E3E3E3;
+        border-radius: 20px;
+        padding: 5px 14px;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .category-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .category-actions form {
+        margin: 0;
+    }
+
+    .categories-error {
+        border-radius: 16px;
+    }
+</style>
+
+<div class="admin-categories">
+
+    <h1>Manage Categories</h1>
+
+    <p class="categories-description">
+        Organize and manage your product categories.
+    </p>
+
+    <div class="categories-toolbar">
+
+        <a asp-action="Index"
+           class="category-button category-button-secondary">
+            Back to Dashboard
+        </a>
+
+        <a asp-action="CreateCategory"
+           class="category-button">
+            + Add Category
+        </a>
+
     </div>
-}
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Products Count</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger categories-error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
 
-    <tbody>
-        @foreach (var category in Model)
-        {
-            <tr>
-                <td>@category.Id</td>
-                <td>@category.Name</td>
-                <td>@category.Products.Count</td>
+    <div class="categories-table-container">
 
-                <td>
-                    <a asp-action="EditCategory"
-                       asp-route-id="@category.Id"
-                       class="btn btn-warning btn-sm">
-                        Edit
-                    </a>
+        <table class="categories-table">
 
-                    <form asp-action="DeleteCategory"
-                          asp-route-id="@category.Id"
-                          method="post"
-                          class="d-inline"
-                          onsubmit="return confirm('Are you sure you want to delete this category?');">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Products Count</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-                        <button type="submit"
-                                class="btn btn-danger btn-sm">
-                            Delete
-                        </button>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
 
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                        <td>@category.Id</td>
+
+                        <td class="category-name">
+                            @category.Name
+                        </td>
+
+                        <td>
+                            <span class="category-count">
+                                @category.Products.Count
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="category-actions">
+
+                                <a asp-action="EditCategory"
+                                   asp-route-id="@category.Id"
+                                   class="category-button">
+                                    Edit
+                                </a>
+
+                                <form asp-action="DeleteCategory"
+                                      asp-route-id="@category.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Are you sure you want to delete this category?');">
+
+                                    <button type="submit"
+                                            class="category-button category-button-danger">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

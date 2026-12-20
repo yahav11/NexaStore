@@ -1,54 +1,192 @@
+
 @model NexaStore.ViewModels.AdminPriceViewModel
 
 @{
     ViewData["Title"] = "Update Product Price";
 }
 
-<h1>Update Product Price</h1>
+<style>
+    .admin-form-page {
+        max-width: 580px;
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<p><strong>Product:</strong> @Model.ProductName</p>
+    .admin-form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
 
-<p>
-    <strong>Current Price:</strong>
-    @Model.CurrentPrice.ToString("F2")
-</p>
+    .admin-form-header h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<form asp-action="UpdatePrice"
-      asp-route-id="@Model.Id"
-      method="post">
+    .admin-form-header p {
+        color: #666666;
+    }
 
-    <input type="hidden" asp-for="Id" />
+    .admin-form-card {
+        background-color: #F3F3F3;
+        border-radius: 28px;
+        padding: 30px;
+    }
 
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger">
+    .product-summary {
+        background-color: #D5EFFB;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+    .summary-label {
+        color: #555555;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .summary-product {
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .summary-price {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+
+    .admin-form-card .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .admin-form-card .form-control {
+        background-color: #FFFFFF;
+        border: 1px solid #DDDDDD;
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .admin-form-card .form-control:focus {
+        border-color: #91CBE5;
+        box-shadow: 0 0 0 3px #D5EFFB;
+    }
+
+    .admin-form-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .admin-form-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 28px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .admin-form-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .admin-form-cancel {
+        background-color: #E3E3E3;
+    }
+
+    .admin-form-cancel:hover {
+        background-color: #D5D5D5;
+    }
+</style>
+
+<div class="admin-form-page">
+
+    <div class="admin-form-header">
+        <h1>Update Product Price</h1>
+
+        <p>
+            Update the base price of your product.
+        </p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="NewPrice"
-               class="form-label">
-        </label>
+    <div class="admin-form-card">
 
-        <input asp-for="NewPrice"
-               type="number"
-               class="form-control"
-               min="0.01"
-               max="999999.99"
-               step="0.01" />
+        <div class="product-summary">
 
-        <span asp-validation-for="NewPrice"
-              class="text-danger">
-        </span>
+            <p class="summary-label">
+                Product
+            </p>
+
+            <p class="summary-product">
+                @Model.ProductName
+            </p>
+
+            <p class="summary-label">
+                Current Base Price
+            </p>
+
+            <p class="summary-price">
+                @Model.CurrentPrice.ToString("F2")
+            </p>
+
+        </div>
+
+        <form asp-action="UpdatePrice"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="NewPrice"
+                       class="form-label">
+                </label>
+
+                <input asp-for="NewPrice"
+                       type="number"
+                       class="form-control"
+                       min="0.01"
+                       max="999999.99"
+                       step="0.01" />
+
+                <span asp-validation-for="NewPrice"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-form-button">
+                    Update Price
+                </button>
+
+                <a asp-action="Products"
+                   class="admin-form-button admin-form-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <button type="submit" class="btn btn-primary">
-        Update Price
-    </button>
-
-    <a asp-action="Products" class="btn btn-secondary">
-        Cancel
-    </a>
-
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

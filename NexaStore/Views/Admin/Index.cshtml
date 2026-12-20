@@ -1,31 +1,140 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<h1>Admin Dashboard</h1>
+<style>
+    .admin-dashboard {
+        max-width: 1100px;
+        margin: 40px auto;
+        color: #171717;
+    }
 
-<p>Welcome to the NexaStore administration panel.</p>
+    .dashboard-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
 
-<a asp-controller="Admin"
-   asp-action="Products"
-   class="btn btn-primary mb-3">
-    Manage Products
-</a>
+    .dashboard-header h1 {
+        font-weight: 500;
+        margin-bottom: 12px;
+    }
 
-<a asp-controller="Admin"
-   asp-action="Categories"
-   class="btn btn-primary mb-3">
-    Manage Categories
-</a>
+    .dashboard-header p {
+        color: #666666;
+    }
 
-<a asp-controller="AdminOrders"
-   asp-action="Customers"
-   class="btn btn-primary mb-3">
-    Manage Customers
-</a>
+    .dashboard-card {
+        background-color: #F3F3F3;
+        border-radius: 28px;
+        padding: 35px 25px;
+        text-align: center;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
 
-<a asp-controller="AdminOrders"
-   asp-action="Orders"
-   class="btn btn-primary mb-3">
-    Manage Orders
-</a>
+    .dashboard-card h2 {
+        font-size: 24px;
+        font-weight: 500;
+        margin-bottom: 15px;
+    }
+
+    .dashboard-card p {
+        color: #555555;
+        margin-bottom: 25px;
+    }
+
+    .dashboard-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        text-decoration: none;
+        border-radius: 30px;
+        padding: 12px 30px;
+        margin-top: auto;
+    }
+
+    .dashboard-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+</style>
+
+<div class="admin-dashboard">
+
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome to the NexaStore administration panel.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-12 col-md-6">
+            <div class="dashboard-card">
+                <h2>Products</h2>
+
+                <p>
+                    Manage products, stock, prices and discounts.
+                </p>
+
+                <a asp-controller="Admin"
+                   asp-action="Products"
+                   class="dashboard-button">
+                    Manage Products
+                </a>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="dashboard-card">
+                <h2>Categories</h2>
+
+                <p>
+                    Organize and manage product categories.
+                </p>
+
+                <a asp-controller="Admin"
+                   asp-action="Categories"
+                   class="dashboard-button">
+                    Manage Categories
+                </a>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="dashboard-card">
+                <h2>Customers</h2>
+
+                <p>
+                    View customers and their order history.
+                </p>
+
+                <a asp-controller="AdminOrders"
+                   asp-action="Customers"
+                   class="dashboard-button">
+                    Manage Customers
+                </a>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-6">
+            <div class="dashboard-card">
+                <h2>Orders</h2>
+
+                <p>
+                    View customer orders and update their status.
+                </p>
+
+                <a asp-controller="AdminOrders"
+                   asp-action="Orders"
+                   class="dashboard-button">
+                    Manage Orders
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</div>
