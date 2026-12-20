@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const form = document.getElementById("aiChatForm");
@@ -103,13 +104,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const container = document.createElement("div");
 
-        container.className = `alert ${alertClass} border`;
+        container.className = "ai-message";
+
+        if (alertClass === "alert-danger") {
+
+            container.classList.add("ai-message-error");
+
+        } else if (sender === "You") {
+
+            container.classList.add("ai-message-user");
+
+        } else {
+
+            container.classList.add("ai-message-assistant");
+        }
 
         const title = document.createElement("strong");
+
+        title.className = "ai-message-title";
         title.textContent = sender;
 
         const text = document.createElement("p");
-        text.className = "mb-0";
+
+        text.className = "ai-message-text";
         text.textContent = message;
 
         container.appendChild(title);
@@ -123,39 +140,65 @@ document.addEventListener("DOMContentLoaded", function () {
     function addProduct(product) {
 
         const card = document.createElement("div");
-        card.className = "card mb-3";
+
+        card.className = "ai-product-card";
 
         const body = document.createElement("div");
-        body.className = "card-body";
 
-        const title = document.createElement("h5");
+        body.className = "ai-product-body";
+
+        const title = document.createElement("h3");
+
+        title.className = "ai-product-title";
         title.textContent = product.name;
 
         body.appendChild(title);
 
-        addProductField(
-            body,
-            "Category",
-            product.categoryName
-        );
+        const badges = document.createElement("div");
+
+        badges.className = "ai-product-badges";
+
+        const category = document.createElement("span");
+
+        category.className = "ai-category-badge";
+
+        category.textContent =
+            product.categoryName || "Not available";
+
+        badges.appendChild(category);
+
+        const stock = document.createElement("span");
+
+        stock.className = "ai-stock-badge";
+
+        if (product.stockQuantity > 0) {
+
+            stock.textContent =
+                `In stock: ${product.stockQuantity}`;
+
+        } else {
+
+            stock.classList.add("ai-stock-unavailable");
+            stock.textContent = "Out of stock";
+        }
+
+        badges.appendChild(stock);
+
+        body.appendChild(badges);
 
         const priceParagraph = document.createElement("p");
 
-        priceParagraph.className = "mb-2";
+        priceParagraph.className = "ai-product-price";
 
-        const priceLabel = document.createElement("strong");
-        priceLabel.textContent = "Price: ";
-
-        priceParagraph.appendChild(priceLabel);
         priceParagraph.appendChild(createPrice(product));
 
         body.appendChild(priceParagraph);
 
-        addProductField(
-            body,
-            "Stock",
-            product.stockQuantity
-        );
+        const divider = document.createElement("hr");
+
+        divider.className = "ai-product-divider";
+
+        body.appendChild(divider);
 
         addProductField(
             body,
@@ -182,11 +225,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const container = document.createElement("span");
 
+        container.className = "ai-price-container";
+
         if (product.currentPrice < product.originalPrice) {
 
             const originalPrice = document.createElement("del");
 
-            originalPrice.className = "text-muted me-2";
+            originalPrice.className = "ai-original-price";
 
             originalPrice.textContent =
                 Number(product.originalPrice).toFixed(2);
@@ -195,7 +240,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const discountPrice = document.createElement("strong");
 
-            discountPrice.className = "text-success";
+            discountPrice.className = "ai-discount-price";
 
             discountPrice.textContent =
                 Number(product.currentPrice).toFixed(2);
@@ -204,8 +249,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else {
 
-            container.textContent =
+            const currentPrice = document.createElement("strong");
+
+            currentPrice.className = "ai-current-price";
+
+            currentPrice.textContent =
                 Number(product.currentPrice).toFixed(2);
+
+            container.appendChild(currentPrice);
         }
 
         return container;
@@ -215,7 +266,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const link = document.createElement("a");
 
-        link.className = "btn btn-primary btn-sm";
+        link.className = "ai-details-button";
 
         link.textContent = "View Details";
 
@@ -229,22 +280,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const container = document.createElement("div");
 
-        container.className = "table-responsive mb-3";
+        container.className = "ai-comparison-card";
 
-        const heading = document.createElement("h5");
+        const heading = document.createElement("h3");
+
+        heading.className = "ai-comparison-title";
 
         heading.textContent = "Product Comparison";
 
         container.appendChild(heading);
 
+        const tableContainer = document.createElement("div");
+
+        tableContainer.className = "ai-comparison-table-container";
+
         const table = document.createElement("table");
 
-        table.className =
-            "table table-bordered table-striped";
+        table.className = "ai-comparison-table";
 
         const header = table.createTHead().insertRow();
 
         const featureHeader = document.createElement("th");
+
+        featureHeader.scope = "col";
         featureHeader.textContent = "Feature";
 
         header.appendChild(featureHeader);
@@ -253,6 +311,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const cell = document.createElement("th");
 
+            cell.scope = "col";
             cell.textContent = product.name;
 
             header.appendChild(cell);
@@ -271,22 +330,36 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const row = body.insertRow();
 
-            const label = row.insertCell();
+            const label = document.createElement("th");
 
+            label.scope = "row";
             label.textContent = field[0];
+
+            row.appendChild(label);
 
             products.forEach(function (product) {
 
                 const cell = row.insertCell();
 
+                const value = product[field[1]];
+
                 cell.textContent =
-                    product[field[1]] || "Not available";
+                    value === null ||
+                    value === undefined ||
+                    value === ""
+                        ? "Not available"
+                        : String(value);
             });
         });
 
         const priceRow = body.insertRow();
 
-        priceRow.insertCell().textContent = "Price";
+        const priceLabel = document.createElement("th");
+
+        priceLabel.scope = "row";
+        priceLabel.textContent = "Price";
+
+        priceRow.appendChild(priceLabel);
 
         products.forEach(function (product) {
 
@@ -297,7 +370,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const linksRow = body.insertRow();
 
-        linksRow.insertCell().textContent = "Details";
+        const linksLabel = document.createElement("th");
+
+        linksLabel.scope = "row";
+        linksLabel.textContent = "Details";
+
+        linksRow.appendChild(linksLabel);
 
         products.forEach(function (product) {
 
@@ -306,7 +384,9 @@ document.addEventListener("DOMContentLoaded", function () {
             cell.appendChild(createDetailsLink(product));
         });
 
-        container.appendChild(table);
+        tableContainer.appendChild(table);
+
+        container.appendChild(tableContainer);
 
         chatMessages.appendChild(container);
 
@@ -315,23 +395,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function addProductField(container, label, value) {
 
-        const paragraph = document.createElement("p");
+        const field = document.createElement("div");
 
-        paragraph.className = "mb-2";
+        field.className = "ai-product-field";
 
         const title = document.createElement("strong");
 
-        title.textContent = `${label}: `;
+        title.className = "ai-product-field-label";
+        title.textContent = label;
 
-        paragraph.appendChild(title);
+        const paragraph = document.createElement("p");
 
-        paragraph.appendChild(
-            document.createTextNode(
-                String(value ?? "Not available")
-            )
-        );
+        paragraph.className = "ai-product-field-value";
 
-        container.appendChild(paragraph);
+        paragraph.textContent =
+            value === null ||
+            value === undefined ||
+            value === ""
+                ? "Not available"
+                : String(value);
+
+        field.appendChild(title);
+
+        field.appendChild(paragraph);
+
+        container.appendChild(field);
     }
 
     function scrollToBottom() {
