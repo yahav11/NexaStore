@@ -116,7 +116,7 @@ namespace NexaStore.Controllers
                 _logger.LogWarning(
                     "Groq response contained missing fields.");
             }
-            catch (ArgumentOutOfRangeException)
+            catch (IndexOutOfRangeException)
             {
                 _logger.LogWarning(
                     "Groq response did not contain a valid choice.");
