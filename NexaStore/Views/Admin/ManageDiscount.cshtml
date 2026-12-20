@@ -1,102 +1,272 @@
+
 @model NexaStore.ViewModels.AdminDiscountViewModel
 
 @{
     ViewData["Title"] = "Manage Discount";
 }
 
-<h1>Manage Discount</h1>
+<style>
+    .admin-form-page {
+        max-width: 580px;
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<p><strong>Product:</strong> @Model.ProductName</p>
+    .admin-form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
 
-<p>
-    <strong>Base Price:</strong>
-    @Model.CurrentPrice.ToString("F2")
-</p>
+    .admin-form-header h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<p class="text-muted">
-    A discount can last up to seven days.
-    All dates and times are in UTC.
-</p>
+    .admin-form-header p {
+        color: #666666;
+    }
 
-<form asp-action="ManageDiscount"
-      asp-route-id="@Model.Id"
-      method="post">
+    .admin-form-card {
+        background-color: #F3F3F3;
+        border-radius: 28px;
+        padding: 30px;
+    }
 
-    <input type="hidden" asp-for="Id" />
+    .product-summary {
+        background-color: #D5EFFB;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
 
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger">
+    .summary-label {
+        color: #555555;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .summary-product {
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .summary-price {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 0;
+    }
+
+    .discount-information {
+        color: #555555;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .admin-form-card .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .admin-form-card .form-control {
+        background-color: #FFFFFF;
+        border: 1px solid #DDDDDD;
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .admin-form-card .form-control:focus {
+        border-color: #91CBE5;
+        box-shadow: 0 0 0 3px #D5EFFB;
+    }
+
+    .admin-form-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .admin-form-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 28px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .admin-form-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .admin-form-cancel {
+        background-color: #E3E3E3;
+    }
+
+    .admin-form-cancel:hover {
+        background-color: #D5D5D5;
+    }
+
+    .admin-form-danger {
+        background-color: #FCE0E0;
+        color: #991B1B;
+    }
+
+    .admin-form-danger:hover {
+        background-color: #F8CACA;
+        color: #991B1B;
+    }
+
+    .remove-discount-section {
+        border-top: 1px solid #DDDDDD;
+        margin-top: 30px;
+        padding-top: 25px;
+        text-align: center;
+    }
+</style>
+
+<div class="admin-form-page">
+
+    <div class="admin-form-header">
+        <h1>Manage Discount</h1>
+
+        <p>
+            Create or update a product discount.
+        </p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="DiscountPrice"
-               class="form-label">
-        </label>
+    <div class="admin-form-card">
 
-        <input asp-for="DiscountPrice"
-               type="number"
-               class="form-control"
-               min="0.01"
-               step="0.01" />
+        <div class="product-summary">
 
-        <span asp-validation-for="DiscountPrice"
-              class="text-danger">
-        </span>
+            <p class="summary-label">
+                Product
+            </p>
+
+            <p class="summary-product">
+                @Model.ProductName
+            </p>
+
+            <p class="summary-label">
+                Base Price
+            </p>
+
+            <p class="summary-price">
+                @Model.CurrentPrice.ToString("F2")
+            </p>
+
+        </div>
+
+        <p class="discount-information">
+            A discount can last up to seven days.
+            <br />
+            All dates and times are in UTC.
+        </p>
+
+        <form asp-action="ManageDiscount"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="DiscountPrice"
+                       class="form-label">
+                </label>
+
+                <input asp-for="DiscountPrice"
+                       type="number"
+                       class="form-control"
+                       min="0.01"
+                       step="0.01" />
+
+                <span asp-validation-for="DiscountPrice"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="DiscountStartDate"
+                       class="form-label">
+                </label>
+
+                <input asp-for="DiscountStartDate"
+                       type="datetime-local"
+                       class="form-control" />
+
+                <span asp-validation-for="DiscountStartDate"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="DiscountEndDate"
+                       class="form-label">
+                </label>
+
+                <input asp-for="DiscountEndDate"
+                       type="datetime-local"
+                       class="form-control" />
+
+                <span asp-validation-for="DiscountEndDate"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-form-button">
+                    Save Discount
+                </button>
+
+                <a asp-action="Products"
+                   class="admin-form-button admin-form-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+        @if (Model.HasSavedDiscount)
+        {
+            <div class="remove-discount-section">
+
+                <form asp-action="RemoveDiscount"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Are you sure you want to remove this discount?');">
+
+                    <button type="submit"
+                            class="admin-form-button admin-form-danger">
+                        Remove Discount
+                    </button>
+
+                </form>
+
+            </div>
+        }
+
     </div>
 
-    <div class="mb-3">
-        <label asp-for="DiscountStartDate"
-               class="form-label">
-        </label>
-
-        <input asp-for="DiscountStartDate"
-               type="datetime-local"
-               class="form-control" />
-
-        <span asp-validation-for="DiscountStartDate"
-              class="text-danger">
-        </span>
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="DiscountEndDate"
-               class="form-label">
-        </label>
-
-        <input asp-for="DiscountEndDate"
-               type="datetime-local"
-               class="form-control" />
-
-        <span asp-validation-for="DiscountEndDate"
-              class="text-danger">
-        </span>
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Save Discount
-    </button>
-
-    <a asp-action="Products" class="btn btn-secondary">
-        Cancel
-    </a>
-
-</form>
-
-@if (Model.DiscountPrice.HasValue)
-{
-    <hr />
-
-    <form asp-action="RemoveDiscount"
-          asp-route-id="@Model.Id"
-          method="post"
-          onsubmit="return confirm('Are you sure you want to remove this discount?');">
-
-        <button type="submit" class="btn btn-danger">
-            Remove Discount
-        </button>
-
-    </form>
-}
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

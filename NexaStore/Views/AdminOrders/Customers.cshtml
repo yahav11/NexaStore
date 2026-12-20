@@ -1,52 +1,189 @@
+
 @model IEnumerable<NexaStore.ViewModels.AdminCustomerViewModel>
 
 @{
     ViewData["Title"] = "Manage Customers";
 }
 
-<h1>Manage Customers</h1>
+<style>
+    .admin-customers {
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<a asp-controller="Admin"
-   asp-action="Index"
-   class="btn btn-secondary mb-3">
-    Back to Dashboard
-</a>
+    .admin-customers h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-@if (!Model.Any())
-{
-    <div class="alert alert-info">
-        No customers found.
+    .customers-description {
+        color: #666666;
+        margin-bottom: 25px;
+    }
+
+    .customers-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .customer-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 25px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .customer-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .customer-button-secondary {
+        background-color: #E8E8E8;
+    }
+
+    .customer-button-secondary:hover {
+        background-color: #DCDCDC;
+    }
+
+    .customers-table-container {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 18px;
+        overflow-x: auto;
+    }
+
+    .customers-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .customers-table th {
+        padding: 15px 10px;
+        text-align: left;
+        border-bottom: 2px solid #DDDDDD;
+        font-weight: 600;
+    }
+
+    .customers-table td {
+        padding: 18px 10px;
+        border-bottom: 1px solid #DDDDDD;
+        vertical-align: middle;
+    }
+
+    .customers-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .customer-name {
+        font-weight: 500;
+    }
+
+    .customer-order-count {
+        display: inline-block;
+        background-color: #E3E3E3;
+        border-radius: 20px;
+        padding: 5px 14px;
+        min-width: 40px;
+        text-align: center;
+    }
+
+    .customers-empty {
+        background-color: #D5EFFB;
+        border-radius: 24px;
+        padding: 35px;
+        text-align: center;
+    }
+
+    .customers-empty p {
+        margin: 0;
+        color: #555555;
+    }
+</style>
+
+<div class="admin-customers">
+
+    <h1>Manage Customers</h1>
+
+    <p class="customers-description">
+        View registered customers and their order history.
+    </p>
+
+    <div class="customers-toolbar">
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="customer-button customer-button-secondary">
+            Back to Dashboard
+        </a>
+
     </div>
-}
-else
-{
-    <table class="table table-bordered table-striped">
-        <thead>
-            <tr>
-                <th>User Name</th>
-                <th>Email</th>
-                <th>Total Orders</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
 
-        <tbody>
-            @foreach (var customer in Model)
-            {
-                <tr>
-                    <td>@customer.UserName</td>
-                    <td>@customer.Email</td>
-                    <td>@customer.OrderCount</td>
+    @if (!Model.Any())
+    {
+        <div class="customers-empty">
+            <p>No customers found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="customers-table-container">
 
-                    <td>
-                        <a asp-action="CustomerOrders"
-                           asp-route-id="@customer.Id"
-                           class="btn btn-primary btn-sm">
-                            View Orders
-                        </a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+            <table class="customers-table">
+
+                <thead>
+                    <tr>
+                        <th>User Name</th>
+                        <th>Email</th>
+                        <th>Total Orders</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var customer in Model)
+                    {
+                        <tr>
+
+                            <td class="customer-name">
+                                @customer.UserName
+                            </td>
+
+                            <td>
+                                @customer.Email
+                            </td>
+
+                            <td>
+                                <span class="customer-order-count">
+                                    @customer.OrderCount
+                                </span>
+                            </td>
+
+                            <td>
+                                <a asp-action="CustomerOrders"
+                                   asp-route-id="@customer.Id"
+                                   class="customer-button">
+                                    View Orders
+                                </a>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+
+        </div>
+    }
+
+</div>

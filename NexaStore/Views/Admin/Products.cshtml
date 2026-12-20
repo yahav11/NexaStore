@@ -1,160 +1,347 @@
+
 @model IEnumerable<NexaStore.Models.Product>
 
 @{
     ViewData["Title"] = "Manage Products";
 }
 
-<h1>Manage Products</h1>
+<style>
+    .admin-products {
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<a asp-action="Index" class="btn btn-secondary mb-3">
-    Back to Dashboard
-</a>
+    .admin-products h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<a asp-action="Create" class="btn btn-primary mb-3">
-    Add Product
-</a>
+    .products-description {
+        color: #666666;
+        margin-bottom: 25px;
+    }
 
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Base Price</th>
-            <th>Discount</th>
-            <th>Stock</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+    .products-toolbar {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
 
-    <tbody>
-        @foreach (var product in Model)
-        {
-            <tr>
-                <td>@product.Id</td>
-                <td>@product.Name</td>
-                <td>@product.Category.Name</td>
-                <td>@product.Price.ToString("F2")</td>
+    .product-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 25px;
+        padding: 8px 16px;
+        text-decoration: none;
+        font-size: 14px;
+        white-space: nowrap;
+        cursor: pointer;
+    }
 
-                <td>
-                    @if (product.DiscountPrice.HasValue)
-                    {
-                        <strong>
-                            @product.DiscountPrice.Value.ToString("F2")
-                        </strong>
+    .product-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
 
-                        <br />
+    .product-button-secondary {
+        background-color: #E8E8E8;
+    }
 
-                        <small>
-                            From:
-                            @product.DiscountStartDate?.ToString("dd/MM/yyyy HH:mm")
+    .product-button-secondary:hover {
+        background-color: #DCDCDC;
+    }
 
-                            <br />
+    .product-button-danger {
+        background-color: #FCE0E0;
+        color: #991B1B;
+    }
 
-                            To:
-                            @product.DiscountEndDate?.ToString("dd/MM/yyyy HH:mm")
+    .product-button-danger:hover {
+        background-color: #F8CACA;
+        color: #991B1B;
+    }
 
-                            <br />
+    .products-table-container {
+        background-color: #F3F3F3;
+        border-radius: 24px;
+        padding: 18px;
+        overflow-x: auto;
+    }
 
-                            (UTC)
-                        </small>
-                    }
-                    else
-                    {
-                        <span class="text-muted">
-                            No discount
-                        </span>
-                    }
-                </td>
+    .products-table {
+        width: 100%;
+        min-width: 1000px;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
 
-                <td>@product.StockQuantity</td>
+    .products-table th {
+        padding: 15px 10px;
+        text-align: left;
+        border-bottom: 2px solid #DDDDDD;
+        font-weight: 600;
+    }
 
-                <td>
-                    @if (product.IsDeleted)
-                    {
-                        <span class="text-danger">Deleted</span>
-                    }
-                    else if (product.IsHidden)
-                    {
-                        <span class="text-warning">Hidden</span>
-                    }
-                    else
-                    {
-                        <span class="text-success">Visible</span>
-                    }
-                </td>
+    .products-table td {
+        padding: 16px 10px;
+        border-bottom: 1px solid #DDDDDD;
+        vertical-align: middle;
+    }
 
-                <td>
-                    @if (!product.IsDeleted)
-                    {
-                        <a asp-action="Edit"
-                           asp-route-id="@product.Id"
-                           class="btn btn-warning btn-sm mb-1">
-                            Edit
-                        </a>
+    .products-table tbody tr:last-child td {
+        border-bottom: none;
+    }
 
-                        <a asp-action="Restock"
-                           asp-route-id="@product.Id"
-                           class="btn btn-primary btn-sm mb-1">
-                            Restock
-                        </a>
+    .product-name {
+        font-weight: 500;
+        min-width: 140px;
+    }
 
-                        <a asp-action="UpdatePrice"
-                           asp-route-id="@product.Id"
-                           class="btn btn-info btn-sm mb-1">
-                            Update Price
-                        </a>
+    .product-price {
+        white-space: nowrap;
+    }
 
-                        <a asp-action="ManageDiscount"
-                           asp-route-id="@product.Id"
-                           class="btn btn-outline-primary btn-sm mb-1">
-                            Manage Discount
-                        </a>
+    .product-status {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
 
-                        <form asp-action="ToggleVisibility"
-                              asp-route-id="@product.Id"
-                              method="post"
-                              class="d-inline">
+    .status-visible {
+        background-color: #DFF2E4;
+        color: #166534;
+    }
 
-                            @if (product.IsHidden)
+    .status-hidden {
+        background-color: #FFF0CC;
+        color: #854D0E;
+    }
+
+    .status-deleted {
+        background-color: #FCE0E0;
+        color: #991B1B;
+    }
+
+    .stock-empty {
+        color: #991B1B;
+        font-weight: 600;
+    }
+
+    .product-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-width: 250px;
+    }
+
+    .product-actions form {
+        margin: 0;
+    }
+</style>
+
+<div class="admin-products">
+
+    <h1>Manage Products</h1>
+
+    <p class="products-description">
+        Manage your product catalog, inventory and prices.
+    </p>
+
+    <div class="products-toolbar">
+
+        <a asp-action="Index"
+           class="product-button product-button-secondary">
+            Back to Dashboard
+        </a>
+
+        <a asp-action="Create"
+           class="product-button">
+            + Add Product
+        </a>
+
+    </div>
+
+    <div class="products-table-container">
+
+        <table class="products-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Base Price</th>
+                    <th>Discount</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var product in Model)
+                {
+                    <tr>
+                        <td>@product.Id</td>
+
+                        <td class="product-name">
+                            @product.Name
+                        </td>
+
+                        <td>@product.Category.Name</td>
+
+                        <td class="product-price">
+                            @product.Price.ToString("F2")
+                        </td>
+
+                        <td>
+                            @if (product.DiscountPrice.HasValue)
                             {
-                                <button type="submit"
-                                        class="btn btn-success btn-sm mb-1">
-                                    Show
-                                </button>
+                                <strong>
+                                    @product.DiscountPrice.Value.ToString("F2")
+                                </strong>
+
+                                <br />
+
+                                <small>
+                                    From:
+                                    @product.DiscountStartDate?.ToString("dd/MM/yyyy HH:mm")
+
+                                    <br />
+
+                                    To:
+                                    @product.DiscountEndDate?.ToString("dd/MM/yyyy HH:mm")
+
+                                    <br />
+
+                                    (UTC)
+                                </small>
                             }
                             else
                             {
-                                <button type="submit"
-                                        class="btn btn-secondary btn-sm mb-1">
-                                    Hide
-                                </button>
+                                <span class="text-muted">
+                                    No discount
+                                </span>
                             }
+                        </td>
 
-                        </form>
+                        <td>
+                            @if (product.StockQuantity == 0)
+                            {
+                                <span class="stock-empty">
+                                    0
+                                </span>
+                            }
+                            else
+                            {
+                                @product.StockQuantity
+                            }
+                        </td>
 
-                        <form asp-action="Delete"
-                              asp-route-id="@product.Id"
-                              method="post"
-                              class="d-inline"
-                              onsubmit="return confirm('Are you sure you want to remove this product?');">
+                        <td>
+                            @if (product.IsDeleted)
+                            {
+                                <span class="product-status status-deleted">
+                                    Deleted
+                                </span>
+                            }
+                            else if (product.IsHidden)
+                            {
+                                <span class="product-status status-hidden">
+                                    Hidden
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="product-status status-visible">
+                                    Visible
+                                </span>
+                            }
+                        </td>
 
-                            <button type="submit"
-                                    class="btn btn-danger btn-sm mb-1">
-                                Delete
-                            </button>
+                        <td>
+                            @if (!product.IsDeleted)
+                            {
+                                <div class="product-actions">
 
-                        </form>
-                    }
-                    else
-                    {
-                        <span class="text-muted">
-                            Removed
-                        </span>
-                    }
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@product.Id"
+                                       class="product-button">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Restock"
+                                       asp-route-id="@product.Id"
+                                       class="product-button">
+                                        Restock
+                                    </a>
+
+                                    <a asp-action="UpdatePrice"
+                                       asp-route-id="@product.Id"
+                                       class="product-button">
+                                        Update Price
+                                    </a>
+
+                                    <a asp-action="ManageDiscount"
+                                       asp-route-id="@product.Id"
+                                       class="product-button">
+                                        Manage Discount
+                                    </a>
+
+                                    <form asp-action="ToggleVisibility"
+                                          asp-route-id="@product.Id"
+                                          method="post">
+
+                                        @if (product.IsHidden)
+                                        {
+                                            <button type="submit"
+                                                    class="product-button product-button-secondary">
+                                                Show
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit"
+                                                    class="product-button product-button-secondary">
+                                                Hide
+                                            </button>
+                                        }
+
+                                    </form>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@product.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Are you sure you want to remove this product?');">
+
+                                        <button type="submit"
+                                                class="product-button product-button-danger">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    Removed
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
