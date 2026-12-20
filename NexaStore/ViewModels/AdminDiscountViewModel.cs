@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
@@ -11,6 +12,8 @@ namespace NexaStore.ViewModels
         public string ProductName { get; set; } = string.Empty;
 
         public decimal CurrentPrice { get; set; }
+
+        public bool HasSavedDiscount { get; set; }
 
         [Required(ErrorMessage = "Please enter a discount price.")]
         [Range(typeof(decimal), "0.01", "999999.99")]

@@ -1,60 +1,220 @@
+
 @model NexaStore.ViewModels.AdminOrderStatusViewModel
 
 @{
     ViewData["Title"] = "Update Order Status";
 }
 
-<h1>Update Order Status</h1>
+<style>
+    .admin-form-page {
+        max-width: 580px;
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<p>
-    <strong>Order ID:</strong>
-    @Model.Id
-</p>
+    .admin-form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
 
-<p>
-    <strong>Current Status:</strong>
-    @ViewBag.CurrentStatus
-</p>
+    .admin-form-header h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-<form asp-action="UpdateStatus"
-      asp-route-id="@Model.Id"
-      method="post">
+    .admin-form-header p {
+        color: #666666;
+    }
 
-    <input type="hidden" asp-for="Id" />
+    .admin-form-card {
+        background-color: #F3F3F3;
+        border-radius: 28px;
+        padding: 30px;
+    }
 
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger">
+    .order-summary {
+        background-color: #D5EFFB;
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 25px;
+    }
+
+    .summary-label {
+        color: #555555;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .summary-order-id {
+        font-size: 28px;
+        font-weight: 500;
+        margin-bottom: 20px;
+    }
+
+    .order-status {
+        display: inline-block;
+        background-color: #E3E3E3;
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 13px;
+        white-space: nowrap;
+        border: 1px solid #FFFFFF;
+    }
+
+    .status-Pending {
+        background-color: #FFF0CC;
+        color: #854D0E;
+    }
+
+    .status-Processing {
+        background-color: #D5EFFB;
+        color: #164E63;
+    }
+
+    .status-Shipped {
+        background-color: #DCE7FA;
+        color: #1E40AF;
+    }
+
+    .status-Delivered {
+        background-color: #DFF2E4;
+        color: #166534;
+    }
+
+    .admin-form-card .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .admin-form-card .form-select {
+        background-color: #FFFFFF;
+        border: 1px solid #DDDDDD;
+        border-radius: 12px;
+        padding: 12px 36px 12px 12px;
+    }
+
+    .admin-form-card .form-select:focus {
+        border-color: #91CBE5;
+        box-shadow: 0 0 0 3px #D5EFFB;
+    }
+
+    .admin-form-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .admin-form-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 28px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .admin-form-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .admin-form-cancel {
+        background-color: #E3E3E3;
+    }
+
+    .admin-form-cancel:hover {
+        background-color: #D5D5D5;
+    }
+</style>
+
+<div class="admin-form-page">
+
+    <div class="admin-form-header">
+
+        <h1>Update Order Status</h1>
+
+        <p>
+            Update the progress of a customer order.
+        </p>
+
     </div>
 
-    <div class="mb-3">
-        <label asp-for="NewStatus"
-               class="form-label">
-        </label>
+    <div class="admin-form-card">
 
-        <select asp-for="NewStatus"
-                asp-items="ViewBag.AllowedStatuses"
-                class="form-select">
+        <div class="order-summary">
 
-            <option value="">Select status</option>
+            <p class="summary-label">
+                Order ID
+            </p>
 
-        </select>
+            <p class="summary-order-id">
+                #@Model.Id
+            </p>
 
-        <span asp-validation-for="NewStatus"
-              class="text-danger">
-        </span>
+            <p class="summary-label">
+                Current Status
+            </p>
+
+            <span class="order-status status-@(ViewBag.CurrentStatus)">
+                @ViewBag.CurrentStatus
+            </span>
+
+        </div>
+
+        <form asp-action="UpdateStatus"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="NewStatus"
+                       class="form-label">
+                </label>
+
+                <select asp-for="NewStatus"
+                        asp-items="ViewBag.AllowedStatuses"
+                        class="form-select">
+
+                    <option value="">Select status</option>
+
+                </select>
+
+                <span asp-validation-for="NewStatus"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-form-button">
+                    Update Status
+                </button>
+
+                <a asp-action="OrderDetails"
+                   asp-route-id="@Model.Id"
+                   class="admin-form-button admin-form-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <button type="submit" class="btn btn-primary">
-        Update Status
-    </button>
-
-    <a asp-action="OrderDetails"
-       asp-route-id="@Model.Id"
-       class="btn btn-secondary">
-        Cancel
-    </a>
-
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

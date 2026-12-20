@@ -1,40 +1,142 @@
+
 @model NexaStore.ViewModels.AdminCategoryViewModel
 
 @{
     ViewData["Title"] = "Edit Category";
 }
 
-<h1>Edit Category</h1>
+<style>
+    .admin-form-page {
+        max-width: 580px;
+        margin: 35px auto;
+        color: #171717;
+    }
 
-<form asp-action="EditCategory"
-      asp-route-id="@Model.Id"
-      method="post">
+    .admin-form-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
 
-    <input type="hidden" asp-for="Id" />
+    .admin-form-header h1 {
+        font-weight: 500;
+        margin-bottom: 10px;
+    }
 
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger">
+    .admin-form-header p {
+        color: #666666;
+    }
+
+    .admin-form-card {
+        background-color: #F3F3F3;
+        border-radius: 28px;
+        padding: 30px;
+    }
+
+    .admin-form-card .form-label {
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .admin-form-card .form-control {
+        background-color: #FFFFFF;
+        border: 1px solid #DDDDDD;
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .admin-form-card .form-control:focus {
+        border-color: #91CBE5;
+        box-shadow: 0 0 0 3px #D5EFFB;
+    }
+
+    .admin-form-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .admin-form-button {
+        display: inline-block;
+        background-color: #D5EFFB;
+        color: #171717;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 28px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .admin-form-button:hover {
+        background-color: #BCE3F5;
+        color: #171717;
+    }
+
+    .admin-form-cancel {
+        background-color: #E3E3E3;
+    }
+
+    .admin-form-cancel:hover {
+        background-color: #D5D5D5;
+    }
+</style>
+
+<div class="admin-form-page">
+
+    <div class="admin-form-header">
+        <h1>Edit Category</h1>
+
+        <p>
+            Update the name of an existing category.
+        </p>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Name" class="form-label"></label>
+    <div class="admin-form-card">
 
-        <input asp-for="Name" class="form-control" />
+        <form asp-action="EditCategory"
+              asp-route-id="@Model.Id"
+              method="post">
 
-        <span asp-validation-for="Name"
-              class="text-danger">
-        </span>
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger">
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Name"
+                       class="form-label"></label>
+
+                <input asp-for="Name"
+                       class="form-control" />
+
+                <span asp-validation-for="Name"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+            <div class="admin-form-actions">
+
+                <button type="submit"
+                        class="admin-form-button">
+                    Save Changes
+                </button>
+
+                <a asp-action="Categories"
+                   class="admin-form-button admin-form-cancel">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <button type="submit" class="btn btn-primary">
-        Save Changes
-    </button>
-
-    <a asp-action="Categories" class="btn btn-secondary">
-        Cancel
-    </a>
-
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
