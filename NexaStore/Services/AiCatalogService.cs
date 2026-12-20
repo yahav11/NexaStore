@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using NexaStore.Data;
 using NexaStore.Models;
+using NexaStore.ViewModels;
 
 namespace NexaStore.Services
 {
@@ -45,6 +46,24 @@ namespace NexaStore.Services
                     !p.IsDeleted &&
                     p.StockQuantity > 0)
                 .ToListAsync(cancellationToken);
+        }
+
+        public AiProductViewModel MapProduct(
+            Product product,
+            decimal currentPrice)
+        {
+            return new AiProductViewModel
+            {
+                Id = product.Id,
+                Name = product.Name,
+                CategoryName = product.Category.Name,
+                Description = product.Description,
+                Specifications = product.Specifications,
+                ImageUrl = product.ImageUrl,
+                OriginalPrice = product.Price,
+                CurrentPrice = currentPrice,
+                StockQuantity = product.StockQuantity
+            };
         }
     }
 }
