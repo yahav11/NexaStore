@@ -1,10 +1,12 @@
 ﻿@model IEnumerable<NexaStore.Models.Product>
+@using NexaStore.Services
 
 @{
     ViewData["Title"] = "Products";
 }
 
 <h1 class="mb-4">Product Catalog</h1>
+
 <form asp-controller="Products"
       asp-action="Index"
       method="get"
@@ -59,7 +61,10 @@
         </label>
     </div>
 
-    <select name="sortBy" class="form-select" aria-label="Sort products">
+    <select name="sortBy"
+            class="form-select"
+            aria-label="Sort products">
+
         <option value="">Sort by Name</option>
 
         <option value="price_asc"
@@ -90,13 +95,23 @@ else if (!Model.Any())
         No products found.
     </div>
 }
+
 <div class="row g-4">
     @foreach (var product in Model)
     {
+        var currentPrice = ProductPriceService.GetCurrentPrice(
+            product, DateTime.UtcNow);
+
+        var hasActiveDiscount = currentPrice < product.Price;
+
         <div class="col-12 col-md-6 col-lg-4">
             <div class="card h-100">
                 <div class="card-body">
-                    <h5 class="card-title">@product.Name</h5>
+
+                    <h5 class="card-title">
+                        @product.Name
+                    </h5>
+
                     <a asp-controller="Products"
                        asp-action="Details"
                        asp-route-id="@product.Id"
@@ -108,18 +123,38 @@ else if (!Model.Any())
                         @product.Category.Name
                     </p>
 
-                    <p class="card-text">
-                        Price: @product.Price.ToString("N2") ₪
-                    </p>
-
-                    @if (product.StockQuantity > 0)
+                    @if (hasActiveDiscount)
                     {
-                        <p class="text-success">In Stock</p>
+                        <p class="card-text">
+                            <del class="text-muted">
+                                @product.Price.ToString("N2") ₪
+                            </del>
+
+                            <strong class="text-success ms-2">
+                                @currentPrice.ToString("N2") ₪
+                            </strong>
+                        </p>
                     }
                     else
                     {
-                        <p class="text-danger">Out of Stock</p>
+                        <p class="card-text">
+                            Price: @currentPrice.ToString("N2") ₪
+                        </p>
                     }
+
+                    @if (product.StockQuantity > 0)
+                    {
+                        <p class="text-success">
+                            In Stock
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-danger">
+                            Out of Stock
+                        </p>
+                    }
+
                 </div>
             </div>
         </div>

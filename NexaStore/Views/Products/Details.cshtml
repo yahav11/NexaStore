@@ -1,7 +1,13 @@
 ﻿@model NexaStore.Models.Product
+@using NexaStore.Services
 
 @{
     ViewData["Title"] = Model.Name;
+
+    var currentPrice = ProductPriceService.GetCurrentPrice(
+        Model, DateTime.UtcNow);
+
+    var hasActiveDiscount = currentPrice < Model.Price;
 }
 
 <h1>@Model.Name</h1>
@@ -16,17 +22,41 @@
 
         <p><strong>Specifications:</strong> @Model.Specifications</p>
 
-        <p><strong>Price:</strong> @Model.Price.ToString("N2") ₪</p>
+        @if (hasActiveDiscount)
+        {
+            <p>
+                <strong>Price:</strong>
+
+                <del class="text-muted">
+                    @Model.Price.ToString("N2") ₪
+                </del>
+
+                <strong class="text-success ms-2">
+                    @currentPrice.ToString("N2") ₪
+                </strong>
+            </p>
+        }
+        else
+        {
+            <p>
+                <strong>Price:</strong>
+                @currentPrice.ToString("N2") ₪
+            </p>
+        }
 
         <p>
             <strong>Availability:</strong>
             @if (Model.StockQuantity > 0)
             {
-                <span class="text-success">In Stock (@Model.StockQuantity)</span>
+                <span class="text-success">
+                    In Stock (@Model.StockQuantity)
+                </span>
             }
             else
             {
-                <span class="text-danger">Out of Stock</span>
+                <span class="text-danger">
+                    Out of Stock
+                </span>
             }
         </p>
 
