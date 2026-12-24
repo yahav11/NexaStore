@@ -1,0 +1,97 @@
+﻿@model NexaStore.Models.Cart
+@using NexaStore.Services
+
+@{
+    ViewData["Title"] = "Shopping Cart";
+
+    var utcNow = DateTime.UtcNow;
+
+    var cartTotal = Model.CartItems.Sum(item =>
+        ProductPriceService.GetCurrentPrice(item.Product, utcNow)
+        * item.Quantity);
+}
+
+<h1>Shopping Cart</h1>
+
+@if (!Model.CartItems.Any())
+{
+    <p>Your cart is empty.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit Price</th>
+                <th>Quantity</th>
+                <th>Subtotal</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model.CartItems)
+            {
+                var unitPrice = ProductPriceService.GetCurrentPrice(
+                    item.Product, utcNow);
+
+                var subtotal = unitPrice * item.Quantity;
+
+                <tr>
+                    <td>@item.Product.Name</td>
+
+                    <td>@unitPrice.ToString("N2") ₪</td>
+
+                    <td>
+                        <form asp-controller="Cart"
+                              asp-action="UpdateQuantity"
+                              method="post"
+                              class="d-flex align-items-center gap-2">
+
+                            <input type="hidden"
+                                   name="cartItemId"
+                                   value="@item.Id" />
+
+                            <input type="number"
+                                   name="quantity"
+                                   value="@item.Quantity"
+                                   min="1"
+                                   max="@item.Product.StockQuantity"
+                                   class="form-control"
+                                   style="width: 90px;"
+                                   required />
+
+                            <button type="submit"
+                                    class="btn btn-outline-primary">
+                                Update
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>@subtotal.ToString("N2") ₪</td>
+
+                    <td>
+                        <form asp-controller="Cart"
+                              asp-action="Remove"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="cartItemId"
+                                   value="@item.Id" />
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end mt-3">
+        Total: @cartTotal.ToString("N2") ₪
+    </h4>
+}

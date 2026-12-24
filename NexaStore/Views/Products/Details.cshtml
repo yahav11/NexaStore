@@ -82,6 +82,23 @@
                     }
                 </p>
 
+                @if (Model.StockQuantity > 0)
+                {
+                    <form asp-controller="Cart"
+                          asp-action="Add"
+                          method="post"
+                          class="mb-3">
+
+                        <input type="hidden"
+                               name="productId"
+                               value="@Model.Id" />
+
+                        <button type="submit" class="btn btn-primary">
+                            Add to Cart
+                        </button>
+                    </form>
+                }
+
                 <a asp-controller="Products"
                    asp-action="Index"
                    class="btn btn-outline-secondary mt-2">
