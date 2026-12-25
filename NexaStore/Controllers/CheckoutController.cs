@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace NexaStore.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Customer")]
     public class CheckoutController : Controller
     {
         private readonly ApplicationDbContext _context;
