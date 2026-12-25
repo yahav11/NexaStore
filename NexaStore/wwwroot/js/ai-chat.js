@@ -227,6 +227,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         container.className = "ai-price-container";
 
+        const formatPrice = function (price) {
+
+            return Number(price).toLocaleString("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + " ₪";
+        };
+
         if (product.currentPrice < product.originalPrice) {
 
             const originalPrice = document.createElement("del");
@@ -234,7 +242,7 @@ document.addEventListener("DOMContentLoaded", function () {
             originalPrice.className = "ai-original-price";
 
             originalPrice.textContent =
-                Number(product.originalPrice).toFixed(2);
+                formatPrice(product.originalPrice);
 
             container.appendChild(originalPrice);
 
@@ -243,7 +251,7 @@ document.addEventListener("DOMContentLoaded", function () {
             discountPrice.className = "ai-discount-price";
 
             discountPrice.textContent =
-                Number(product.currentPrice).toFixed(2);
+                formatPrice(product.currentPrice);
 
             container.appendChild(discountPrice);
 
@@ -254,7 +262,7 @@ document.addEventListener("DOMContentLoaded", function () {
             currentPrice.className = "ai-current-price";
 
             currentPrice.textContent =
-                Number(product.currentPrice).toFixed(2);
+                formatPrice(product.currentPrice);
 
             container.appendChild(currentPrice);
         }

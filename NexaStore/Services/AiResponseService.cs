@@ -1,3 +1,4 @@
+
 using NexaStore.ViewModels;
 
 namespace NexaStore.Services
@@ -14,7 +15,16 @@ namespace NexaStore.Services
 
             string message;
 
-            if (aiResponse.IsComparison && !isComparison)
+            if (aiResponse.InformationMissing &&
+                validatedProducts.Count > 0)
+            {
+                message = "The requested specification is not " +
+                          "available in our catalog. " +
+                          "Please review the available product details.";
+
+                isComparison = false;
+            }
+            else if (aiResponse.IsComparison && !isComparison)
             {
                 message = "No matching pair of available products " +
                           "was found for comparison. " +

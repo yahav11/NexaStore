@@ -1,3 +1,4 @@
+
 using System.Text.Json.Serialization;
 
 namespace NexaStore.ViewModels
@@ -21,5 +22,8 @@ namespace NexaStore.ViewModels
 
         [JsonPropertyName("requested_category")]
         public string? RequestedCategory { get; set; }
+
+        [JsonPropertyName("information_missing")]
+        public bool InformationMissing { get; set; }
     }
 }

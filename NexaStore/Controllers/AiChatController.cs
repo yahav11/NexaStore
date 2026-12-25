@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using NexaStore.Data;
@@ -38,8 +39,9 @@ namespace NexaStore.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Ask(
-            [FromBody] AiChatRequestViewModel? request)
+        public async Task<IActionResult> Ask(
+            [FromBody] AiChatRequestViewModel? request,
+            CancellationToken cancellationToken)
         {
             if (request == null ||
                 !ModelState.IsValid ||
@@ -53,11 +55,83 @@ namespace NexaStore.Controllers
                 });
             }
 
-            // Temporary response until ProductPriceService is available.
-            return CreateErrorResponse(
-                StatusCodes.Status503ServiceUnavailable,
-                "The shopping assistant is currently " +
-                "unavailable. Please try again later.");
+            string question = request.Question.Trim();
+
+            // Retrieve available products from the database.
+            var availableProducts =
+                await _catalogService.GetAvailableProductsAsync(
+                    cancellationToken);
+
+            if (availableProducts.Count == 0)
+            {
+                return Ok(new AiChatResponseViewModel
+                {
+                    Success = true,
+                    Message = "There are currently no available " +
+                              "products in the store."
+                });
+            }
+
+            // Calculate current prices using the shared service.
+            DateTime utcNow = DateTime.UtcNow;
+
+            var catalogProducts = availableProducts
+                .Select(product => _catalogService.MapProduct(
+                    product,
+                    ProductPriceService.GetCurrentPrice(
+                        product,
+                        utcNow)))
+                .ToList();
+
+            // Send the question and catalog to Groq.
+            var aiResponse = await GetAiResponseAsync(
+                question,
+                catalogProducts,
+                cancellationToken);
+
+            if (aiResponse == null)
+            {
+                return CreateErrorResponse(
+                    StatusCodes.Status503ServiceUnavailable,
+                    "The shopping assistant is currently " +
+                    "unavailable. Please try again later.");
+            }
+
+            // Accept only IDs from the original catalog.
+            var allowedProductIds =
+                _validationService.GetAllowedProductIds(
+                    aiResponse,
+                    catalogProducts);
+
+            // Retrieve the selected products again from the database.
+            var currentProducts =
+                await _catalogService.GetProductsByIdsAsync(
+                    allowedProductIds,
+                    cancellationToken);
+
+            // Recalculate prices using the current UTC time.
+            DateTime currentUtcNow = DateTime.UtcNow;
+
+            var currentCatalogProducts = currentProducts
+                .Select(product => _catalogService.MapProduct(
+                    product,
+                    ProductPriceService.GetCurrentPrice(
+                        product,
+                        currentUtcNow)))
+                .ToList();
+
+            // Validate recommendations against current product data.
+            var validatedProducts =
+                _validationService.ValidateProducts(
+                    aiResponse,
+                    currentCatalogProducts);
+
+            // Build the response using verified product information.
+            var response = _responseService.CreateResponse(
+                aiResponse,
+                validatedProducts);
+
+            return Ok(response);
         }
 
         private ObjectResult CreateErrorResponse(
