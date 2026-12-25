@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NexaStore.Data;
+using NexaStore.Models;
+using NexaStore.Services;
 
 namespace NexaStore.Controllers
 {
@@ -14,21 +16,23 @@ namespace NexaStore.Controllers
         }
 
         public async Task<IActionResult> Index(
-          string? search,
-          int? categoryId,
-          decimal? minPrice,
-          decimal? maxPrice,
-          bool inStockOnly = false,
-          string? sortBy = null)
+            string? search,
+            int? categoryId,
+            decimal? minPrice,
+            decimal? maxPrice,
+            bool inStockOnly = false,
+            string? sortBy = null)
         {
             if (minPrice.HasValue && maxPrice.HasValue &&
-             minPrice.Value > maxPrice.Value)
+                minPrice.Value > maxPrice.Value)
             {
                 ModelState.AddModelError(
                     string.Empty,
                     "Minimum price cannot exceed maximum price.");
             }
+
             var query = _context.Products
+                .AsNoTracking()
                 .Include(p => p.Category)
                 .Where(p => !p.IsHidden && !p.IsDeleted);
 
@@ -49,31 +53,47 @@ namespace NexaStore.Controllers
                 query = query.Where(p => p.StockQuantity > 0);
             }
 
+            var products = await query.ToListAsync();
+
+            // Use one UTC timestamp for the entire request.
+            DateTime utcNow = DateTime.UtcNow;
+
+            // Calculate effective prices once per product.
+            var pricedProducts = products
+                .Select(p => new
+                {
+                    Product = p,
+                    CurrentPrice = ProductPriceService.GetCurrentPrice(p, utcNow)
+                });
+
             if (minPrice.HasValue)
             {
-                query = query.Where(p =>
-                    p.Price >= minPrice.Value);
+                pricedProducts = pricedProducts.Where(p =>
+                    p.CurrentPrice >= minPrice.Value);
             }
 
             if (maxPrice.HasValue)
             {
-                query = query.Where(p =>
-                    p.Price <= maxPrice.Value);
+                pricedProducts = pricedProducts.Where(p =>
+                    p.CurrentPrice <= maxPrice.Value);
             }
 
-            var products = sortBy switch
+            var sortedProducts = sortBy switch
             {
-                "price_asc" => await query
-                    .OrderBy(p => p.Price)
-                    .ToListAsync(),
+                "price_asc" => pricedProducts
+                    .OrderBy(p => p.CurrentPrice)
+                    .Select(p => p.Product)
+                    .ToList(),
 
-                "price_desc" => await query
-                    .OrderByDescending(p => p.Price)
-                    .ToListAsync(),
+                "price_desc" => pricedProducts
+                    .OrderByDescending(p => p.CurrentPrice)
+                    .Select(p => p.Product)
+                    .ToList(),
 
-                _ => await query
-                    .OrderBy(p => p.Name)
-                    .ToListAsync()
+                _ => pricedProducts
+                    .OrderBy(p => p.Product.Name)
+                    .Select(p => p.Product)
+                    .ToList()
             };
 
             ViewBag.Search = search;
@@ -87,8 +107,9 @@ namespace NexaStore.Controllers
                 .OrderBy(c => c.Name)
                 .ToListAsync();
 
-            return View(products);
+            return View(sortedProducts);
         }
+
         public async Task<IActionResult> Details(int id)
         {
             var product = await _context.Products
@@ -106,5 +127,4 @@ namespace NexaStore.Controllers
             return View(product);
         }
     }
-
 }
