@@ -94,4 +94,11 @@ else
     <h4 class="text-end mt-3">
         Total: @cartTotal.ToString("N2") ₪
     </h4>
+    <div class="text-end mt-3">
+        <a asp-controller="Checkout"
+           asp-action="Index"
+           class="btn btn-success">
+            Proceed to Checkout
+        </a>
+    </div>
 }

@@ -1,0 +1,50 @@
+﻿@model NexaStore.Models.Cart
+@using NexaStore.Services
+
+@{
+    ViewData["Title"] = "Checkout";
+
+    var utcNow = DateTime.UtcNow;
+}
+
+<h1 class="mb-4">Checkout</h1>
+
+<h4>Order Summary</h4>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Unit Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model.CartItems)
+        {
+            var unitPrice = ProductPriceService.GetCurrentPrice(
+                item.Product, utcNow);
+
+            var subtotal = unitPrice * item.Quantity;
+
+            <tr>
+                <td>@item.Product.Name</td>
+                <td>@unitPrice.ToString("N2") ₪</td>
+                <td>@item.Quantity</td>
+                <td>@subtotal.ToString("N2") ₪</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4 class="text-end mt-3">
+    Total: @(((decimal)ViewBag.Total).ToString("N2")) ₪
+</h4>
+
+<a asp-controller="Cart"
+   asp-action="Index"
+   class="btn btn-outline-secondary">
+    Back to Cart
+</a>
