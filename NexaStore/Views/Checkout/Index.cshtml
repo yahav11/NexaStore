@@ -8,7 +8,12 @@
 }
 
 <h1 class="mb-4">Checkout</h1>
-
+@if (TempData["CartMessage"] is string message)
+{
+    <div class="alert alert-warning" role="alert">
+        @message
+    </div>
+}
 <h4>Order Summary</h4>
 
 <table class="table">
@@ -48,3 +53,31 @@
    class="btn btn-outline-secondary">
     Back to Cart
 </a>
+<form asp-controller="Checkout"
+      asp-action="ConfirmPayment"
+      method="post"
+      class="mt-4">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+           name="checkoutId"
+           value="@ViewBag.CheckoutId" />
+
+    <div class="mb-3">
+        <label for="paymentOutcome" class="form-label">
+            Simulated Payment Result
+        </label>
+
+        <select id="paymentOutcome"
+                name="paymentOutcome"
+                class="form-select">
+            <option value="success">Successful Payment</option>
+            <option value="failure">Failed Payment</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Confirm Payment
+    </button>
+</form>
