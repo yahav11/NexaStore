@@ -9,6 +9,12 @@
     var cartTotal = Model.CartItems.Sum(item =>
         ProductPriceService.GetCurrentPrice(item.Product, utcNow)
         * item.Quantity);
+
+    var canCheckout = Model.CartItems.All(item =>
+    !item.Product.IsHidden &&
+    !item.Product.IsDeleted &&
+    item.Quantity > 0 &&
+    item.Product.StockQuantity >= item.Quantity);
 }
 
 <h1>Shopping Cart</h1>
@@ -94,4 +100,25 @@ else
     <h4 class="text-end mt-3">
         Total: @cartTotal.ToString("N2") ₪
     </h4>
+    <div class="text-end mt-3">
+        @if (canCheckout)
+        {
+            <a asp-controller="Checkout"
+               asp-action="Index"
+               class="btn btn-success">
+                Proceed to Checkout
+            </a>
+        }
+        else
+        {
+            <p class="text-danger">
+                One or more products are unavailable or out of stock.
+                Please remove them or adjust their quantities.
+            </p>
+
+            <button class="btn btn-secondary" disabled>
+                Proceed to Checkout
+            </button>
+        }
+    </div>
 }
