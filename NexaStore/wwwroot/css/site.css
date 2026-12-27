@@ -9,7 +9,7 @@ html {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--nexa-accent);
 }
 
 html {
@@ -28,4 +28,279 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* Shared storefront palette and Bootstrap component colors. */
+:root {
+  --nexa-primary: #16324F;
+  --nexa-accent: #3478B6;
+  --nexa-light: #EAF3F9;
+  --nexa-surface: #F5F7FA;
+  --nexa-white: #FFFFFF;
+  --nexa-border: #DCE3EB;
+  --nexa-radius: .75rem;
+  --bs-border-radius-lg: var(--nexa-radius);
+  --bs-primary: var(--nexa-primary);
+  --bs-primary-rgb: 22, 50, 79;
+  --bs-dark-rgb: 22, 50, 79;
+  --bs-light-rgb: 245, 247, 250;
+  --bs-body-color: var(--nexa-primary);
+  --bs-body-bg: var(--nexa-white);
+  --bs-border-color: var(--nexa-border);
+  --bs-link-color: var(--nexa-accent);
+  --bs-link-color-rgb: 52, 120, 182;
+  --bs-link-hover-color: var(--nexa-primary);
+  --bs-link-hover-color-rgb: 22, 50, 79;
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--nexa-primary);
+  --bs-btn-border-color: var(--nexa-primary);
+  --bs-btn-hover-bg: var(--nexa-accent);
+  --bs-btn-hover-border-color: var(--nexa-accent);
+  --bs-btn-active-bg: var(--nexa-primary);
+  --bs-btn-active-border-color: var(--nexa-primary);
+  --bs-btn-focus-shadow-rgb: 52, 120, 182;
+  --bs-btn-disabled-bg: var(--nexa-primary);
+  --bs-btn-disabled-border-color: var(--nexa-primary);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--nexa-primary);
+  --bs-btn-border-color: var(--nexa-accent);
+  --bs-btn-hover-bg: var(--nexa-primary);
+  --bs-btn-hover-border-color: var(--nexa-primary);
+  --bs-btn-active-bg: var(--nexa-primary);
+  --bs-btn-active-border-color: var(--nexa-primary);
+  --bs-btn-focus-shadow-rgb: 52, 120, 182;
+}
+
+.form-check-input:checked {
+  background-color: var(--nexa-accent);
+  border-color: var(--nexa-accent);
+}
+
+.storefront-hero,
+.catalog-filters,
+.dashboard-card {
+  border: 1px solid var(--nexa-border);
+  border-radius: var(--nexa-radius);
+  background: var(--nexa-surface);
+}
+
+.storefront-heading {
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.storefront-eyebrow {
+  color: var(--nexa-accent);
+  letter-spacing: .04em;
+}
+
+.storefront-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  height: 150px;
+  padding: 1.5rem;
+  background: var(--nexa-light);
+  border: 1px solid var(--nexa-border);
+}
+
+.storefront-count {
+  font-size: 48px;
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .storefront-stat {
+    height: 210px;
+  }
+}
+
+.catalog-filters {
+  padding: 1rem;
+}
+
+.catalog-filters .form-label {
+  margin-bottom: .25rem;
+}
+
+.catalog-availability {
+  min-height: 2.375rem;
+}
+
+.catalog-card,
+.customer-order,
+.cart-item-card,
+.cart-summary {
+  border-color: var(--nexa-border);
+  border-radius: var(--nexa-radius);
+}
+
+.catalog-card,
+.dashboard-card {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.catalog-card .card-img-top {
+  height: 168px;
+  object-fit: contain;
+  padding: .75rem;
+  border-radius: var(--nexa-radius) var(--nexa-radius) 0 0;
+}
+
+.catalog-card .card-title {
+  min-height: 2.7em;
+  margin-bottom: .5rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.catalog-card p {
+  margin-bottom: .5rem;
+}
+
+.catalog-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+/* The Buy Now form stays above Bootstrap's stretched Details link. */
+.catalog-buy-now {
+  position: relative;
+  z-index: 2;
+}
+
+.catalog-card:focus-within,
+.dashboard-card:focus-visible {
+  outline: 3px solid var(--nexa-accent);
+  outline-offset: 3px;
+}
+
+.catalog-card a:focus-visible,
+.catalog-card button:focus-visible {
+  outline: 2px solid var(--nexa-primary);
+  outline-offset: 2px;
+}
+
+.admin-dashboard {
+  max-width: 1100px;
+  margin: 1.25rem auto;
+}
+
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 1.5rem;
+  color: var(--nexa-primary);
+  text-decoration: none;
+}
+
+.dashboard-card:hover {
+  color: var(--nexa-primary);
+}
+
+.dashboard-card h2 {
+  margin-bottom: .5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.dashboard-card p {
+  margin-bottom: 0;
+  color: var(--bs-secondary-color);
+}
+
+.cart-item-layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cart-item-product {
+  min-width: 0;
+}
+
+.cart-item-image {
+  background: var(--nexa-surface);
+  object-fit: contain;
+}
+
+.cart-quantity {
+  width: 4.5rem;
+}
+
+.cart-summary,
+.customer-order .card-header {
+  background: var(--nexa-surface);
+}
+
+.customer-order .card-header {
+  border-bottom-color: var(--nexa-border);
+  border-radius: var(--nexa-radius) var(--nexa-radius) 0 0;
+}
+
+.order-line + .order-line {
+  border-top: 1px solid var(--nexa-border);
+}
+
+.order-status {
+  padding: .5rem .75rem;
+  border: 1px solid var(--nexa-border);
+  font-weight: 600;
+}
+
+.order-status-pending {
+  background: #FFF5DB;
+  border-color: #EEDFB4;
+  color: #71540D;
+}
+
+.order-status-processing {
+  background: var(--nexa-light);
+  color: var(--nexa-primary);
+}
+
+.order-status-shipped {
+  background: var(--nexa-surface);
+  color: var(--nexa-primary);
+}
+
+.order-status-delivered {
+  background: #EAF5EE;
+  border-color: #D2E8DA;
+  color: #2C6543;
+}
+
+@media (min-width: 1200px) {
+  .cart-item-layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .catalog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .4rem 1rem rgba(22, 50, 79, .08);
+  }
+
+  .dashboard-card:hover {
+    transform: translateY(-4px) scale(1.005);
+    box-shadow: 0 .4rem 1rem rgba(22, 50, 79, .08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-card,
+  .dashboard-card {
+    transition: none;
+    transform: none;
+  }
 }
