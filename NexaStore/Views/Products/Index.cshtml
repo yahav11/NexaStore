@@ -60,6 +60,17 @@
             In Stock Only
         </label>
     </div>
+    <div class="form-check d-flex align-items-center gap-2">
+        <input type="checkbox"
+               name="onSaleOnly"
+               value="true"
+               checked="@(ViewBag.OnSaleOnly == true)"
+               class="form-check-input" />
+
+        <label class="form-check-label">
+            On Sale Only
+        </label>
+    </div>
 
     <select name="sortBy"
             class="form-select"

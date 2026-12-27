@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NexaStore.Data;
 using NexaStore.Models;
@@ -21,6 +22,7 @@ namespace NexaStore.Controllers
             decimal? minPrice,
             decimal? maxPrice,
             bool inStockOnly = false,
+            bool onSaleOnly = false,
             string? sortBy = null)
         {
             if (minPrice.HasValue && maxPrice.HasValue &&
@@ -38,8 +40,13 @@ namespace NexaStore.Controllers
 
             if (!string.IsNullOrWhiteSpace(search))
             {
+                string keyword = $"%{search.Trim()}%";
+
                 query = query.Where(p =>
-                    EF.Functions.ILike(p.Name, $"%{search.Trim()}%"));
+                    EF.Functions.ILike(p.Name, keyword) ||
+                    EF.Functions.ILike(p.Description, keyword) ||
+                    EF.Functions.ILike(p.Specifications, keyword) ||
+                    EF.Functions.ILike(p.Category.Name, keyword));
             }
 
             if (categoryId.HasValue)
@@ -50,20 +57,20 @@ namespace NexaStore.Controllers
 
             if (inStockOnly)
             {
-                query = query.Where(p => p.StockQuantity > 0);
+                query = query.Where(p =>
+                    p.StockQuantity > 0);
             }
 
             var products = await query.ToListAsync();
 
-            // Use one UTC timestamp for the entire request.
             DateTime utcNow = DateTime.UtcNow;
 
-            // Calculate effective prices once per product.
             var pricedProducts = products
                 .Select(p => new
                 {
                     Product = p,
-                    CurrentPrice = ProductPriceService.GetCurrentPrice(p, utcNow)
+                    CurrentPrice =
+                        ProductPriceService.GetCurrentPrice(p, utcNow)
                 });
 
             if (minPrice.HasValue)
@@ -78,24 +85,32 @@ namespace NexaStore.Controllers
                     p.CurrentPrice <= maxPrice.Value);
             }
 
-            var salesByProduct = await _context.OrderItems
-            .AsNoTracking()
-            .GroupBy(item => item.ProductId)
-            .Select(group => new
+            if (onSaleOnly)
             {
-                ProductId = group.Key,
-                UnitsSold = group.Sum(item => item.Quantity)
-            })
-            .ToDictionaryAsync(x => x.ProductId, x => x.UnitsSold);
+                pricedProducts = pricedProducts.Where(p =>
+                    p.CurrentPrice < p.Product.Price);
+            }
+
+            var salesByProduct = await _context.OrderItems
+                .AsNoTracking()
+                .GroupBy(item => item.ProductId)
+                .Select(group => new
+                {
+                    ProductId = group.Key,
+                    UnitsSold = group.Sum(item => item.Quantity)
+                })
+                .ToDictionaryAsync(x => x.ProductId, x => x.UnitsSold);
 
             var sortedProducts = sortBy switch
             {
                 "popularity" => pricedProducts
                     .OrderByDescending(p =>
-                        salesByProduct.GetValueOrDefault(p.Product.Id, 0))
+                        salesByProduct.GetValueOrDefault(
+                            p.Product.Id, 0))
                     .ThenBy(p => p.Product.Name)
                     .Select(p => p.Product)
                     .ToList(),
+
                 "price_asc" => pricedProducts
                     .OrderBy(p => p.CurrentPrice)
                     .Select(p => p.Product)
@@ -117,6 +132,7 @@ namespace NexaStore.Controllers
             ViewBag.MinPrice = minPrice;
             ViewBag.MaxPrice = maxPrice;
             ViewBag.InStockOnly = inStockOnly;
+            ViewBag.OnSaleOnly = onSaleOnly;
             ViewBag.SortBy = sortBy;
 
             ViewBag.Categories = await _context.Categories
