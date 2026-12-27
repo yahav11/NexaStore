@@ -18,6 +18,12 @@
 }
 
 <h1>Shopping Cart</h1>
+@if (TempData["CartMessage"] is string message)
+{
+    <div class="alert alert-info mt-3" role="alert">
+        @message
+    </div>
+}
 
 @if (!Model.CartItems.Any())
 {

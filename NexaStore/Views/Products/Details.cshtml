@@ -97,6 +97,19 @@
                             Add to Cart
                         </button>
                     </form>
+                    <form asp-controller="Checkout"
+                          asp-action="Index"
+                          method="get"
+                          class="mb-3">
+
+                        <input type="hidden"
+                               name="buyNowProductId"
+                               value="@Model.Id" />
+
+                        <button type="submit" class="btn btn-success">
+                            Buy Now
+                        </button>
+                    </form>
                 }
 
                 <a asp-controller="Products"
