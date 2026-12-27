@@ -79,6 +79,13 @@
            name="checkoutId"
            value="@ViewBag.CheckoutId" />
 
+    @if (ViewBag.BuyNowProductId != null)
+    {
+        <input type="hidden"
+               name="buyNowProductId"
+               value="@ViewBag.BuyNowProductId" />
+    }
+
     <div class="mb-3">
         <label for="paymentOutcome" class="form-label">
             Simulated Payment Result

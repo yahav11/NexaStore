@@ -1,11 +1,12 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using NexaStore.Data;
-using NexaStore.Services;
-using System.Security.Claims;
 using NexaStore.Models;
+using NexaStore.Services;
 using Npgsql;
+using System.Security.Claims;
 
 namespace NexaStore.Controllers
 {
@@ -20,23 +21,71 @@ namespace NexaStore.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? buyNowProductId)
         {
             string userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier)!;
 
-            var cart = await _context.Carts
-                .AsNoTracking()
-                .Include(c => c.CartItems)
-                    .ThenInclude(ci => ci.Product)
-                .FirstOrDefaultAsync(c => c.UserId == userId);
+            Cart? cart;
+
+            if (buyNowProductId.HasValue)
+            {
+                var product = await _context.Products
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p =>
+                        p.Id == buyNowProductId.Value &&
+                        !p.IsHidden &&
+                        !p.IsDeleted);
+
+                if (product == null)
+                {
+                    return NotFound();
+                }
+
+                if (product.StockQuantity < 1)
+                {
+                    TempData["CartMessage"] =
+                        "This product is out of stock.";
+
+                    return RedirectToAction(
+                        "Details", "Products",
+                        new { id = product.Id });
+                }
+
+                // Temporary cart for Buy Now.
+                // The customer's real cart is not modified.
+                cart = new Cart
+                {
+                    UserId = userId,
+                    CartItems = new List<CartItem>
+                    {
+                        new CartItem
+                        {
+                            ProductId = product.Id,
+                            Product = product,
+                            Quantity = 1
+                        }
+                    }
+                };
+
+                ViewBag.BuyNowProductId = product.Id;
+            }
+            else
+            {
+                // Regular checkout uses the customer's cart.
+                cart = await _context.Carts
+                    .AsNoTracking()
+                    .Include(c => c.CartItems)
+                        .ThenInclude(ci => ci.Product)
+                    .FirstOrDefaultAsync(c => c.UserId == userId);
+            }
 
             if (cart == null || !cart.CartItems.Any())
             {
                 return RedirectToAction("Index", "Cart");
             }
 
-            var utcNow = DateTime.UtcNow;
+            DateTime utcNow = DateTime.UtcNow;
 
             ViewBag.Total = cart.CartItems.Sum(item =>
                 ProductPriceService.GetCurrentPrice(
@@ -50,23 +99,27 @@ namespace NexaStore.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ConfirmPayment(
-    Guid checkoutId,
-    string paymentOutcome)
+            Guid checkoutId,
+            string paymentOutcome,
+            int? buyNowProductId)
         {
             string userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier)!;
 
             if (checkoutId == Guid.Empty ||
                 (paymentOutcome != "success" &&
-                 paymentOutcome != "failure"))
+                 paymentOutcome != "failure") ||
+                (buyNowProductId.HasValue &&
+                 buyNowProductId.Value < 1))
             {
                 return BadRequest();
             }
 
-            // Check whether this checkout was already completed.
+            // Prevent completing the same checkout twice.
             var existingOrder = await _context.Orders
                 .AsNoTracking()
-                .FirstOrDefaultAsync(o => o.CheckoutId == checkoutId);
+                .FirstOrDefaultAsync(o =>
+                    o.CheckoutId == checkoutId);
 
             if (existingOrder != null)
             {
@@ -81,13 +134,15 @@ namespace NexaStore.Controllers
                 return RedirectToAction("Index", "Cart");
             }
 
-            // Simulate a failed payment without changing the database.
+            // Simulated failed payment.
             if (paymentOutcome == "failure")
             {
                 TempData["CartMessage"] =
                     "Payment failed. No order was created.";
 
-                return RedirectToAction("Index");
+                return RedirectToAction(
+                    "Index",
+                    new { buyNowProductId });
             }
 
             await using var transaction =
@@ -95,17 +150,56 @@ namespace NexaStore.Controllers
 
             try
             {
-                var cart = await _context.Carts
-                    .AsNoTracking()
-                    .Include(c => c.CartItems)
-                        .ThenInclude(ci => ci.Product)
-                    .FirstOrDefaultAsync(c => c.UserId == userId);
+                Cart? cart;
+
+                if (buyNowProductId.HasValue)
+                {
+                    // Buy Now: load only the selected product.
+                    var product = await _context.Products
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(p =>
+                            p.Id == buyNowProductId.Value &&
+                            !p.IsHidden &&
+                            !p.IsDeleted);
+
+                    if (product == null)
+                    {
+                        await transaction.RollbackAsync();
+                        return NotFound();
+                    }
+
+                    cart = new Cart
+                    {
+                        UserId = userId,
+                        CartItems = new List<CartItem>
+                        {
+                            new CartItem
+                            {
+                                ProductId = product.Id,
+                                Product = product,
+                                Quantity = 1
+                            }
+                        }
+                    };
+                }
+                else
+                {
+                    // Regular checkout: load the real cart.
+                    cart = await _context.Carts
+                        .AsNoTracking()
+                        .Include(c => c.CartItems)
+                            .ThenInclude(ci => ci.Product)
+                        .FirstOrDefaultAsync(c =>
+                            c.UserId == userId);
+                }
 
                 if (cart == null || !cart.CartItems.Any())
                 {
                     await transaction.RollbackAsync();
 
-                    TempData["CartMessage"] = "Your cart is empty.";
+                    TempData["CartMessage"] =
+                        "Your cart is empty.";
+
                     return RedirectToAction("Index", "Cart");
                 }
 
@@ -122,7 +216,8 @@ namespace NexaStore.Controllers
                 decimal totalPrice = 0;
 
                 // Process products in a consistent order.
-                foreach (var item in cart.CartItems.OrderBy(ci => ci.ProductId))
+                foreach (var item in cart.CartItems
+                    .OrderBy(ci => ci.ProductId))
                 {
                     var product = item.Product;
 
@@ -142,7 +237,7 @@ namespace NexaStore.Controllers
                         ProductPriceService.GetCurrentPrice(
                             product, utcNow);
 
-                    // Atomic stock update.
+                    // Atomic stock update prevents negative stock.
                     int updatedRows = await _context.Products
                         .Where(p =>
                             p.Id == product.Id &&
@@ -168,12 +263,12 @@ namespace NexaStore.Controllers
                         {
                             TempData["CartMessage"] =
                                 "This payment has already been completed.";
-
-                            return RedirectToAction("Index", "Cart");
                         }
-
-                        TempData["CartMessage"] =
-                            "Insufficient stock. Please review your cart.";
+                        else
+                        {
+                            TempData["CartMessage"] =
+                                "Insufficient stock. Please review your cart.";
+                        }
 
                         return RedirectToAction("Index", "Cart");
                     }
@@ -194,20 +289,22 @@ namespace NexaStore.Controllers
 
                 order.TotalPrice = totalPrice;
 
-                // Remove only the items belonging to this cart.
-                int deletedItems = await _context.CartItems
-                    .Where(ci => ci.CartId == cart.Id)
-                    .ExecuteDeleteAsync();
-
-                // Prevent two checkouts from purchasing the same cart.
-                if (deletedItems != cart.CartItems.Count)
+                // Only regular checkout clears the real cart.
+                if (!buyNowProductId.HasValue)
                 {
-                    await transaction.RollbackAsync();
+                    int deletedItems = await _context.CartItems
+                        .Where(ci => ci.CartId == cart.Id)
+                        .ExecuteDeleteAsync();
 
-                    TempData["CartMessage"] =
-                        "Your cart has changed. Please try again.";
+                    if (deletedItems != cart.CartItems.Count)
+                    {
+                        await transaction.RollbackAsync();
 
-                    return RedirectToAction("Index", "Cart");
+                        TempData["CartMessage"] =
+                            "Your cart has changed. Please try again.";
+
+                        return RedirectToAction("Index", "Cart");
+                    }
                 }
 
                 _context.Orders.Add(order);
@@ -222,7 +319,8 @@ namespace NexaStore.Controllers
             }
             catch (DbUpdateException ex)
                 when (ex.InnerException is PostgresException pgEx &&
-                      pgEx.SqlState == PostgresErrorCodes.UniqueViolation)
+                      pgEx.SqlState ==
+                          PostgresErrorCodes.UniqueViolation)
             {
                 await transaction.RollbackAsync();
 
