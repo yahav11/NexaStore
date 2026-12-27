@@ -78,8 +78,24 @@ namespace NexaStore.Controllers
                     p.CurrentPrice <= maxPrice.Value);
             }
 
+            var salesByProduct = await _context.OrderItems
+            .AsNoTracking()
+            .GroupBy(item => item.ProductId)
+            .Select(group => new
+            {
+                ProductId = group.Key,
+                UnitsSold = group.Sum(item => item.Quantity)
+            })
+            .ToDictionaryAsync(x => x.ProductId, x => x.UnitsSold);
+
             var sortedProducts = sortBy switch
             {
+                "popularity" => pricedProducts
+                    .OrderByDescending(p =>
+                        salesByProduct.GetValueOrDefault(p.Product.Id, 0))
+                    .ThenBy(p => p.Product.Name)
+                    .Select(p => p.Product)
+                    .ToList(),
                 "price_asc" => pricedProducts
                     .OrderBy(p => p.CurrentPrice)
                     .Select(p => p.Product)
