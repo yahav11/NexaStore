@@ -8,64 +8,71 @@
 
 @if (!Model.Any())
 {
-    <p>You haven't placed any orders yet.</p>
-
-    <a asp-controller="Products"
-       asp-action="Index"
-       class="btn btn-primary">
-        Browse Products
-    </a>
+    <div class="border rounded-3 bg-light p-4 p-md-5">
+        <p class="fs-5">You haven't placed any orders yet.</p>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Browse Products</a>
+    </div>
 }
 else
 {
     @foreach (var order in Model)
     {
-        <div class="card mb-4">
-            <div class="card-header">
-                <strong>Order #@order.Id</strong>
-                <span class="ms-3">
-                    @TimeZoneInfo.ConvertTimeFromUtc(
-                    DateTime.SpecifyKind(order.OrderDate, DateTimeKind.Utc),
-                    TimeZoneInfo.FindSystemTimeZoneById("Asia/Jerusalem")
-                ).ToString("dd/MM/yyyy HH:mm")
-                </span>
-                <span class="badge bg-secondary ms-3">
-                    @order.Status
-                </span>
+        var statusClass = order.Status switch
+        {
+            NexaStore.Models.OrderStatus.Pending => "order-status-pending",
+            NexaStore.Models.OrderStatus.Processing => "order-status-processing",
+            NexaStore.Models.OrderStatus.Shipped => "order-status-shipped",
+            NexaStore.Models.OrderStatus.Delivered => "order-status-delivered",
+            _ => "bg-light text-dark"
+        };
+
+        <article class="card customer-order rounded-3 mb-4" aria-labelledby="orderHeading-@order.Id">
+            <div class="card-header p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 id="orderHeading-@order.Id" class="h5 mb-1">Order #@order.Id</h2>
+                    <p class="small text-muted mb-0">
+                        Placed @TimeZoneInfo.ConvertTimeFromUtc(
+                        DateTime.SpecifyKind(order.OrderDate, DateTimeKind.Utc),
+                        TimeZoneInfo.FindSystemTimeZoneById("Asia/Jerusalem")
+                    ).ToString("dd/MM/yyyy HH:mm")
+                    </p>
+                </div>
+                <span class="badge order-status @statusClass">@order.Status</span>
             </div>
 
-            <div class="card-body">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>Product</th>
-                            <th>Unit Price</th>
-                            <th>Quantity</th>
-                            <th>Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in order.OrderItems)
-                        {
-                            var paidPrice =
-                                item.DiscountPrice ?? item.UnitPrice;
+            <div class="card-body p-3 p-md-4">
+                <ul class="list-unstyled mb-0">
+                    @foreach (var item in order.OrderItems)
+                    {
+                        var paidPrice = item.DiscountPrice ?? item.UnitPrice;
 
-                            <tr>
-                                <td>@item.ProductName</td>
-                                <td>@paidPrice.ToString("N2") ₪</td>
-                                <td>@item.Quantity</td>
-                                <td>
-                                    @((paidPrice * item.Quantity).ToString("N2")) ₪
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-
-                <h5 class="text-end">
-                    Total: @order.TotalPrice.ToString("N2") ₪
-                </h5>
+                        <li class="order-line py-3">
+                            <div class="row g-3 align-items-start">
+                                <div class="col-12 col-md-5">
+                                    <span class="small text-muted d-block mb-1">Product</span>
+                                    <span class="fw-semibold text-break">@item.ProductName</span>
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <span class="small text-muted d-block mb-1">Unit Price</span>
+                                    <span>@paidPrice.ToString("N2") ₪</span>
+                                </div>
+                                <div class="col-3 col-md-2">
+                                    <span class="small text-muted d-block mb-1">Quantity</span>
+                                    <span>@item.Quantity</span>
+                                </div>
+                                <div class="col-5 col-md-3 text-end">
+                                    <span class="small text-muted d-block mb-1">Subtotal</span>
+                                    <span class="fw-semibold">@((paidPrice * item.Quantity).ToString("N2")) ₪</span>
+                                </div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+                <div class="border-top pt-3 mt-2 d-flex flex-wrap justify-content-end align-items-baseline gap-3">
+                    <span class="text-muted">Order Total</span>
+                    <strong class="fs-5">@order.TotalPrice.ToString("N2") ₪</strong>
+                </div>
             </div>
-        </div>
+        </article>
     }
 }

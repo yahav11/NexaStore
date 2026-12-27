@@ -5,97 +5,65 @@
     ViewData["Title"] = "Products";
 }
 
-<h1 class="mb-4">Product Catalog</h1>
+<h1 class="mb-3">Product Catalog</h1>
 
-<form asp-controller="Products"
-      asp-action="Index"
-      method="get"
-      class="d-flex gap-2 mb-4">
-
-    <input type="text"
-           name="search"
-           value="@ViewBag.Search"
-           class="form-control"
-           placeholder="Search products..." />
-
-    <select name="categoryId" class="form-select">
-        <option value="">All Categories</option>
-
-        @foreach (var category in
-            (IEnumerable<NexaStore.Models.Category>)ViewBag.Categories)
-        {
-            <option value="@category.Id"
-                    selected="@((int?)ViewBag.CategoryId == category.Id)">
-                @category.Name
-            </option>
-        }
-    </select>
-
-    <input type="number"
-           name="minPrice"
-           value="@ViewBag.MinPrice"
-           min="0"
-           step="0.01"
-           class="form-control"
-           placeholder="Min Price"
-           aria-label="Minimum price" />
-
-    <input type="number"
-           name="maxPrice"
-           value="@ViewBag.MaxPrice"
-           min="0"
-           step="0.01"
-           class="form-control"
-           placeholder="Max Price"
-           aria-label="Maximum price" />
-
-    <div class="form-check d-flex align-items-center gap-2">
-        <input type="checkbox"
-               name="inStockOnly"
-               value="true"
-               checked="@(ViewBag.InStockOnly == true)"
-               class="form-check-input" />
-
-        <label class="form-check-label">
-            In Stock Only
-        </label>
+<form asp-controller="Products" asp-action="Index" method="get" class="catalog-filters mb-3">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-6">
+            <label for="catalogSearch" class="form-label small">Search products</label>
+            <input type="text" id="catalogSearch" name="search" value="@ViewBag.Search"
+                   class="form-control" placeholder="Search products..." />
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="catalogCategory" class="form-label small">Category</label>
+            <select id="catalogCategory" name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var category in (IEnumerable<NexaStore.Models.Category>)ViewBag.Categories)
+                {
+                    <option value="@category.Id" selected="@((int?)ViewBag.CategoryId == category.Id)">
+                        @category.Name
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="catalogSort" class="form-label small">Sort by</label>
+            <select id="catalogSort" name="sortBy" class="form-select" aria-label="Sort products">
+                <option value="">Sort by Name</option>
+                <option value="price_asc" selected="@(ViewBag.SortBy == "price_asc")">Price: Low to High</option>
+                <option value="price_desc" selected="@(ViewBag.SortBy == "price_desc")">Price: High to Low</option>
+                <option value="popularity" selected="@(ViewBag.SortBy == "popularity")">Most Popular</option>
+            </select>
+        </div>
+        <div class="col-6 col-lg-3">
+            <label for="catalogMinPrice" class="form-label small">Min Price</label>
+            <input type="number" id="catalogMinPrice" name="minPrice" value="@ViewBag.MinPrice"
+                   min="0" step="0.01" class="form-control" placeholder="Min Price" aria-label="Minimum price" />
+        </div>
+        <div class="col-6 col-lg-3">
+            <label for="catalogMaxPrice" class="form-label small">Max Price</label>
+            <input type="number" id="catalogMaxPrice" name="maxPrice" value="@ViewBag.MaxPrice"
+                   min="0" step="0.01" class="form-control" placeholder="Max Price" aria-label="Maximum price" />
+        </div>
+        <fieldset class="col-12 col-sm-8 col-lg-4">
+            <legend class="visually-hidden">Availability and offers</legend>
+            <div class="catalog-availability d-flex flex-wrap align-items-center gap-3">
+                <div class="form-check mb-0">
+                    <input type="checkbox" id="catalogInStock" name="inStockOnly" value="true"
+                           checked="@(ViewBag.InStockOnly == true)" class="form-check-input" />
+                    <label for="catalogInStock" class="form-check-label">In Stock Only</label>
+                </div>
+                <div class="form-check mb-0">
+                    <input type="checkbox" id="catalogOnSale" name="onSaleOnly" value="true"
+                           checked="@(ViewBag.OnSaleOnly == true)" class="form-check-input" />
+                    <label for="catalogOnSale" class="form-check-label">On Sale Only</label>
+                </div>
+            </div>
+        </fieldset>
+        <div class="col-12 col-sm-4 col-lg-2 d-grid">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
     </div>
-    <div class="form-check d-flex align-items-center gap-2">
-        <input type="checkbox"
-               name="onSaleOnly"
-               value="true"
-               checked="@(ViewBag.OnSaleOnly == true)"
-               class="form-check-input" />
-
-        <label class="form-check-label">
-            On Sale Only
-        </label>
-    </div>
-
-    <select name="sortBy"
-            class="form-select"
-            aria-label="Sort products">
-
-        <option value="">Sort by Name</option>
-
-        <option value="price_asc"
-                selected="@(ViewBag.SortBy == "price_asc")">
-            Price: Low to High
-        </option>
-
-        <option value="price_desc"
-                selected="@(ViewBag.SortBy == "price_desc")">
-            Price: High to Low
-        </option>
-        <option value="popularity"
-                selected="@(ViewBag.SortBy == "popularity")">
-            Most Popular
-        </option>
-    </select>
-
-    <button type="submit" class="btn btn-primary">
-        Search
-    </button>
 </form>
 
 @if (!ViewData.ModelState.IsValid)
@@ -111,7 +79,7 @@ else if (!Model.Any())
     </div>
 }
 
-<div class="row g-4">
+<div class="row g-3">
     @foreach (var product in Model)
     {
         var currentPrice = ProductPriceService.GetCurrentPrice(
@@ -120,25 +88,18 @@ else if (!Model.Any())
         var hasActiveDiscount = currentPrice < product.Price;
 
         <div class="col-12 col-md-6 col-lg-4">
-            <div class="card h-100">
+            <div class="card catalog-card h-100">
                 <img src="@product.ImageUrl"
                      class="card-img-top"
                      alt="@product.Name"
-                     style="height: 220px; object-fit: contain; padding: 12px;" />
-                <div class="card-body">
+                     loading="lazy" />
+                <div class="card-body d-flex flex-column">
 
-                    <h5 class="card-title">
+                    <h2 class="card-title">
                         @product.Name
-                    </h5>
+                    </h2>
 
-                    <a asp-controller="Products"
-                       asp-action="Details"
-                       asp-route-id="@product.Id"
-                       class="btn btn-outline-primary mb-3">
-                        View Details
-                    </a>
-
-                    <p class="card-text">
+                    <p class="card-text small text-muted">
                         @product.Category.Name
                     </p>
 
@@ -163,17 +124,32 @@ else if (!Model.Any())
 
                     @if (product.StockQuantity > 0)
                     {
-                        <p class="text-success">
+                        <p class="small text-success">
                             In Stock
                         </p>
                     }
                     else
                     {
-                        <p class="text-danger">
+                        <p class="small text-danger">
                             Out of Stock
                         </p>
                     }
 
+                    <div class="catalog-actions mt-auto pt-1">
+                        <a asp-controller="Products"
+                           asp-action="Details"
+                           asp-route-id="@product.Id"
+                           class="btn btn-outline-primary stretched-link" aria-label="View details for @product.Name">
+                            View Details
+                        </a>
+                        @if (product.StockQuantity > 0 && !product.IsHidden && !product.IsDeleted)
+                        {
+                            <form asp-controller="Checkout" asp-action="Index" method="get" class="catalog-buy-now d-flex">
+                                <input type="hidden" name="buyNowProductId" value="@product.Id" />
+                                <button type="submit" class="btn btn-primary w-100" aria-label="Buy @product.Name now">Buy Now</button>
+                            </form>
+                        }
+                    </div>
                 </div>
             </div>
         </div>
