@@ -86,6 +86,7 @@ else if (!Model.Any())
             product, DateTime.UtcNow);
 
         var hasActiveDiscount = currentPrice < product.Price;
+        var canPurchase = product.StockQuantity > 0 && !product.IsHidden && !product.IsDeleted;
 
         <div class="col-12 col-md-6 col-lg-4">
             <div class="card catalog-card h-100">
@@ -96,7 +97,17 @@ else if (!Model.Any())
                 <div class="card-body d-flex flex-column">
 
                     <h2 class="card-title">
-                        @product.Name
+                        @if (canPurchase)
+                        {
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
+                               class="stretched-link text-reset text-decoration-none" aria-label="View details for @product.Name">
+                                @product.Name
+                            </a>
+                        }
+                        else
+                        {
+                            @product.Name
+                        }
                     </h2>
 
                     <p class="card-text small text-muted">
@@ -122,32 +133,39 @@ else if (!Model.Any())
                         </p>
                     }
 
-                    @if (product.StockQuantity > 0)
-                    {
-                        <p class="small text-success">
-                            In Stock
-                        </p>
-                    }
-                    else
-                    {
-                        <p class="small text-danger">
-                            Out of Stock
-                        </p>
-                    }
-
-                    <div class="catalog-actions mt-auto pt-1">
-                        <a asp-controller="Products"
-                           asp-action="Details"
-                           asp-route-id="@product.Id"
-                           class="btn btn-outline-primary stretched-link" aria-label="View details for @product.Name">
-                            View Details
-                        </a>
-                        @if (product.StockQuantity > 0 && !product.IsHidden && !product.IsDeleted)
+                    <div class="mt-auto pt-1">
+                        @if (canPurchase)
                         {
-                            <form asp-controller="Checkout" asp-action="Index" method="get" class="catalog-buy-now d-flex">
-                                <input type="hidden" name="buyNowProductId" value="@product.Id" />
-                                <button type="submit" class="btn btn-primary w-100" aria-label="Buy @product.Name now">Buy Now</button>
-                            </form>
+                            <p class="small text-success">In Stock</p>
+                            <div class="catalog-actions">
+                                @if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    <form asp-controller="Cart" asp-action="Add" method="post" asp-antiforgery="true" class="catalog-action-form d-flex">
+                                        <input type="hidden" name="productId" value="@product.Id" />
+                                        <button type="submit" class="btn btn-outline-primary w-100" aria-label="Add @product.Name to cart">Add to Cart</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a asp-area="Identity" asp-page="/Account/Login"
+                                       asp-route-returnUrl="@Url.Action("Details", "Products", new { id = product.Id, area = "" })"
+                                       class="catalog-action-form btn btn-outline-primary w-100" aria-label="Add @product.Name to cart">
+                                        Add to Cart
+                                    </a>
+                                }
+                                <form asp-controller="Checkout" asp-action="Index" method="get" class="catalog-action-form d-flex">
+                                    <input type="hidden" name="buyNowProductId" value="@product.Id" />
+                                    <button type="submit" class="btn btn-primary w-100" aria-label="Buy @product.Name now">Buy Now</button>
+                                </form>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="small text-danger">Out of Stock</p>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
+                               class="btn btn-outline-primary stretched-link w-100" aria-label="View details for @product.Name">
+                                View Details
+                            </a>
                         }
                     </div>
                 </div>

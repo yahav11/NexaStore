@@ -170,8 +170,8 @@ body {
   gap: .5rem;
 }
 
-/* The Buy Now form stays above Bootstrap's stretched Details link. */
-.catalog-buy-now {
+/* Purchase forms stay above Bootstrap's stretched Details link. */
+.catalog-action-form {
   position: relative;
   z-index: 2;
 }
