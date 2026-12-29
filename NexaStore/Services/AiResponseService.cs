@@ -15,8 +15,7 @@ namespace NexaStore.Services
 
             string message;
 
-            if (aiResponse.InformationMissing &&
-                validatedProducts.Count > 0)
+            if (aiResponse.InformationMissing)
             {
                 message = "The requested specification is not " +
                           "available in our catalog. " +
@@ -45,12 +44,12 @@ namespace NexaStore.Services
             else if (validatedProducts.Count == 1)
             {
                 message = $"I found {validatedProducts[0].Name} " +
-                          "matching your request.";
+                          "in the current catalog. Check the listed specifications against your requirements.";
             }
             else
             {
                 message = $"I found {validatedProducts.Count} " +
-                          "products matching your request.";
+                          "available products in the current catalog. Check the listed specifications against your requirements.";
             }
 
             return new AiChatResponseViewModel

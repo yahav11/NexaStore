@@ -124,7 +124,9 @@ namespace NexaStore.Controllers
             var validatedProducts =
                 _validationService.ValidateProducts(
                     aiResponse,
-                    currentCatalogProducts);
+                    currentCatalogProducts,
+                    question,
+                    catalogProducts);
 
             // Build the response using verified product information.
             var response = _responseService.CreateResponse(

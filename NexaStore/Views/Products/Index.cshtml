@@ -148,7 +148,7 @@ else if (!Model.Any())
                                 else
                                 {
                                     <a asp-area="Identity" asp-page="/Account/Login"
-                                       asp-route-returnUrl="@Url.Action("Details", "Products", new { id = product.Id, area = "" })"
+                                       asp-route-returnUrl="@Url.Action("Details", "Products", new { id = product.Id, area = "", guestAddToCart = 1 })"
                                        class="catalog-action-form btn btn-outline-primary w-100" aria-label="Add @product.Name to cart">
                                         Add to Cart
                                     </a>

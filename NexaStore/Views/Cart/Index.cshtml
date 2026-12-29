@@ -60,7 +60,18 @@ else
                                 }
                                 <div class="text-break">
                                     <h3 class="h6 mb-2">@item.Product.Name</h3>
-                                    <p class="small text-muted mb-0">Unit price: @unitPrice.ToString("N2") ₪</p>
+                                    <p class="small mb-0">
+                                        <span class="text-muted">Unit price:</span>
+                                        @if (unitPrice < item.Product.Price)
+                                        {
+                                            <del class="text-muted me-1">@item.Product.Price.ToString("N2") ₪</del>
+                                            <strong class="text-success">@unitPrice.ToString("N2") ₪</strong>
+                                        }
+                                        else
+                                        {
+                                            <span>@unitPrice.ToString("N2") ₪</span>
+                                        }
+                                    </p>
                                 </div>
                             </div>
 
