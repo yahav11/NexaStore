@@ -351,6 +351,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const value = product[field[1]];
 
+                if (field[1] === "stockQuantity") {
+                    cell.textContent = value > 0 ? `In stock: ${value}` : "Out of stock";
+                    return;
+                }
+
                 cell.textContent =
                     value === null ||
                     value === undefined ||

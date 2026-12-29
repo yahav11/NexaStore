@@ -6,6 +6,16 @@ namespace NexaStore.Services
 {
     public class AiProductValidationService
     {
+        // Only features explicitly represented in this catalog; absence is not proof of support.
+        private static readonly (string Request, string Catalog)[] FeatureChecks =
+        {
+            (@"\b(?:ANC|(?:active\s+)?noise[-\s]+cancell?ation|noise[-\s]+cancell?ing)\b",
+             @"\b(?:ANC|active\s+noise\s+cancell?ation)\b"),
+            (@"\bBluetooth\b", @"\bBluetooth\b"),
+            (@"\bUSB[-\s]?C\b", @"\bUSB[-\s]?C\b"),
+            (@"\bOLED\b", @"\bOLED\b")
+        };
+
         public List<int> GetAllowedProductIds(
             GroqResponseViewModel aiResponse,
             List<AiProductViewModel> originalCatalog)
@@ -32,6 +42,20 @@ namespace NexaStore.Services
             List<AiProductViewModel> originalCatalog)
         {
             var validatedProducts = new List<AiProductViewModel>();
+
+            // A model-supplied mode must not bypass stock checks on a purchase request.
+            bool asksComparison = Regex.IsMatch(question,
+                @"\b(compare|comparison|versus|vs|which\s+(?:one\s+)?is\s+better|differences?\s+between)\b",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            bool asksRecommendation = Regex.IsMatch(question,
+                @"\b(recommend|suggest|best|buy|purchase|looking for|find me|need a|want a)\b",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            bool asksInformation = Regex.IsMatch(question,
+                @"\b(price|cost|stock|availability|available|specifications?|specs|features?|does|supports?|tell me about|how much)\b|\b(?:what|how)\b.*\b(?:RAM|memory|storage|refresh|Bluetooth|USB|noise)\b",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+            aiResponse.IsComparison = aiResponse.IsComparison && asksComparison;
+            aiResponse.IsInformation = aiResponse.IsInformation && asksInformation &&
+                !asksRecommendation && !asksComparison;
 
             int maxProducts = aiResponse.IsComparison ? 2 : 3;
             bool missingSpecifications = false;
@@ -74,11 +98,25 @@ namespace NexaStore.Services
             foreach (int productId in aiResponse.ProductIds.Distinct())
             {
                 var product = availableProducts.FirstOrDefault(
-                    p => p.Id == productId &&
-                         p.StockQuantity > 0);
+                    p => p.Id == productId);
 
                 if (product == null)
                 {
+                    continue;
+                }
+
+                if (!aiResponse.IsInformation && !aiResponse.IsComparison &&
+                    product.StockQuantity < 1)
+                {
+                    continue;
+                }
+
+                if (aiResponse.IsInformation)
+                {
+                    aiResponse.InformationMissing |= HasMissingRequestedSpecification(
+                        question, product.Specifications);
+                    validatedProducts.Add(product);
+                    if (validatedProducts.Count == maxProducts) break;
                     continue;
                 }
 
@@ -116,8 +154,24 @@ namespace NexaStore.Services
                     continue;
                 }
 
+                if (aiResponse.IsComparison)
+                {
+                    aiResponse.InformationMissing |= HasMissingRequestedSpecification(
+                        question, product.Specifications) ||
+                        string.IsNullOrWhiteSpace(product.Specifications);
+                    validatedProducts.Add(product);
+                    if (validatedProducts.Count == maxProducts) break;
+                    continue;
+                }
+
                 if (!MeetsExplicitMinimumSpecifications(
                     question, product.Specifications, out bool informationMissing))
+                {
+                    missingSpecifications |= informationMissing;
+                    continue;
+                }
+
+                if (!MeetsExplicitFeatures(question, product.Specifications, out informationMissing))
                 {
                     missingSpecifications |= informationMissing;
                     continue;
@@ -143,6 +197,45 @@ namespace NexaStore.Services
             }
 
             return validatedProducts;
+        }
+
+        private static bool MeetsExplicitFeatures(
+            string question, string specifications, out bool informationMissing)
+        {
+            informationMissing = false;
+            foreach (var feature in FeatureChecks)
+            {
+                if (!Regex.IsMatch(question, feature.Request, RegexOptions.IgnoreCase)) continue;
+
+                string excluded = @"\b(?:without|no|not|lacking)\s+(?:" + feature.Request + ")";
+                bool wantsAbsent = Regex.IsMatch(question, excluded, RegexOptions.IgnoreCase);
+                bool explicitlyAbsent = Regex.IsMatch(specifications, excluded, RegexOptions.IgnoreCase);
+                bool explicitlyPresent = Regex.IsMatch(specifications, feature.Catalog,
+                    RegexOptions.IgnoreCase) && !explicitlyAbsent;
+
+                if (wantsAbsent ? !explicitlyAbsent : !explicitlyPresent)
+                {
+                    informationMissing = !explicitlyAbsent && !explicitlyPresent;
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool HasMissingRequestedSpecification(string question, string specifications)
+        {
+            var numericFields = new (string Request, string Catalog)[]
+            {
+                (@"\b(RAM|memory)\b", @"\d+(?:\.\d+)?\s*(GB|TB)\s+(RAM|(?:unified\s+)?memory)\b"),
+                (@"\b(storage|SSD)\b", @"\d+(?:\.\d+)?\s*(GB|TB)\s+(storage|SSD)\b"),
+                (@"\b(refresh|Hz)\b", @"\d+(?:\.\d+)?\s*Hz\b")
+            };
+            return numericFields.Concat(FeatureChecks).Any(field =>
+                Regex.IsMatch(question, field.Request, RegexOptions.IgnoreCase) &&
+                !Regex.IsMatch(specifications, field.Catalog, RegexOptions.IgnoreCase)) ||
+                (Regex.IsMatch(question, @"\b(specifications?|specs|features?)\b", RegexOptions.IgnoreCase) &&
+                 (string.IsNullOrWhiteSpace(specifications) ||
+                  specifications.Contains("pending verification", StringComparison.OrdinalIgnoreCase)));
         }
 
         // Deliberately limited to explicit English numeric bounds, not general NLP.
@@ -181,6 +274,10 @@ namespace NexaStore.Services
             string question, string specifications, out bool informationMissing)
         {
             informationMissing = false;
+            // Normalize a second common word order without introducing a language parser.
+            question = Regex.Replace(question,
+                @"\b(?<field>RAM|memory|storage|SSD|refresh rate)\s*(?:of|:)?\s*(?<bound>at least|minimum(?: of)?)\s+(?<amount>\d+(?:\.\d+)?)\s*(?<unit>GB|TB|Hz)\b",
+                "${bound} ${amount} ${unit} ${field}", RegexOptions.IgnoreCase);
             // Match only numeric minima and the lecturer's 'with 16 GB RAM' format.
             const string pattern = @"\b(?:at least|minimum(?: of)?|with)\s+(?<amount>\d+(?:\.\d+)?)\s*(?:(?<unit>GB|TB)\s+(?<field>RAM|(?:unified\s+)?memory|storage|SSD)\b|(?<hz>Hz)\b)";
 
