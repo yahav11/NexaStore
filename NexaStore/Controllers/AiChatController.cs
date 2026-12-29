@@ -97,6 +97,17 @@ namespace NexaStore.Controllers
                     "unavailable. Please try again later.");
             }
 
+            _logger.LogDebug(
+                "AI selection returned {ProductIdCount} IDs; catalogAllowed={CatalogAllowedCount}; information={Information}; comparison={Comparison}.",
+                aiResponse.ProductIds?.Count ?? 0,
+                _validationService.GetAllowedProductIds(aiResponse, catalogProducts).Count,
+                aiResponse.IsInformation,
+                aiResponse.IsComparison);
+
+            // Resolve explicit factual names from the catalog, not model-supplied IDs or filters.
+            bool namedInformation = _validationService.ResolveNamedProductInformation(
+                aiResponse, question, catalogProducts);
+
             // Accept only IDs from the original catalog.
             var allowedProductIds =
                 _validationService.GetAllowedProductIds(
@@ -127,6 +138,11 @@ namespace NexaStore.Controllers
                     currentCatalogProducts,
                     question,
                     catalogProducts);
+
+            _logger.LogDebug(
+                "AI validation: namedInformation={NamedInformation}; allowed={AllowedCount}; current={CurrentCount}; validated={ValidatedCount}.",
+                namedInformation, allowedProductIds.Count,
+                currentCatalogProducts.Count, validatedProducts.Count);
 
             // Build the response using verified product information.
             var response = _responseService.CreateResponse(

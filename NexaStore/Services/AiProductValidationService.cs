@@ -16,6 +16,37 @@ namespace NexaStore.Services
             (@"\bOLED\b", @"\bOLED\b")
         };
 
+        public bool ResolveNamedProductInformation(
+            GroqResponseViewModel aiResponse,
+            string question,
+            List<AiProductViewModel> originalCatalog)
+        {
+            // Exact factual forms only: never turn a recommendation or comparison into a lookup.
+            var match = Regex.Match(question.Trim(),
+                @"^(?:is\s+(?<name>.+?)\s+(?:available|in\s+stock)|what\s+is\s+the\s+(?:stock(?:\s+and\s+price)?|price(?:\s+and\s+stock)?|cost)\s+of\s+(?<name>.+?))\s*\??$",
+                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+            if (!match.Success) return false;
+
+            string name = match.Groups["name"].Value.Trim();
+            var products = originalCatalog.Where(product =>
+                string.Equals(product.Name, name, StringComparison.OrdinalIgnoreCase))
+                .Take(2)
+                .ToList();
+
+            // Do not guess partial or ambiguous names. IDs still pass the normal DB requery.
+            if (products.Count != 1) return false;
+
+            aiResponse.ProductIds = new List<int> { products[0].Id };
+            aiResponse.IsInformation = true;
+            aiResponse.IsComparison = false;
+            aiResponse.MinBudget = null;
+            aiResponse.MaxBudget = null;
+            aiResponse.RequestedCategory = null;
+            aiResponse.InformationMissing = false;
+            return true;
+        }
+
         public List<int> GetAllowedProductIds(
             GroqResponseViewModel aiResponse,
             List<AiProductViewModel> originalCatalog)
