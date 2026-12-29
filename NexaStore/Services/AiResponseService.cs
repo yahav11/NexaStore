@@ -18,14 +18,12 @@ namespace NexaStore.Services
             if (aiResponse.InformationMissing)
             {
                 message = "The requested specification is not " +
-                          "available in our catalog. " +
-                          "Please review the available product details.";
-
-                isComparison = false;
+                          "available in the selected product details. " +
+                          "Please review the stored catalog information.";
             }
             else if (aiResponse.IsComparison && !isComparison)
             {
-                message = "No matching pair of available products " +
+                message = "No matching pair of catalog products " +
                           "was found for comparison. " +
                           "Try changing your requirements.";
             }
@@ -33,6 +31,10 @@ namespace NexaStore.Services
             {
                 message = "No matching available products were found. " +
                           "Try changing your requirements.";
+            }
+            else if (aiResponse.IsInformation)
+            {
+                message = "Here are the current database-backed product details.";
             }
             else if (isComparison)
             {
@@ -50,6 +52,11 @@ namespace NexaStore.Services
             {
                 message = $"I found {validatedProducts.Count} " +
                           "available products in the current catalog. Check the listed specifications against your requirements.";
+            }
+
+            if (validatedProducts.Any(product => product.StockQuantity < 1))
+            {
+                message += " One or more of these products are out of stock and cannot be purchased.";
             }
 
             return new AiChatResponseViewModel

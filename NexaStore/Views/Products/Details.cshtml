@@ -12,6 +12,11 @@
 
 <h1 class="mb-4">@Model.Name</h1>
 
+@if (TempData["CartMessage"] is string cartMessage)
+{
+    <div class="alert alert-info" role="alert">@cartMessage</div>
+}
+
 @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer") &&
      Context.Request.Query["guestAddToCart"] == "1")
 {

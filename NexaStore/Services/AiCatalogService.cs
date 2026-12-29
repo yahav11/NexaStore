@@ -14,7 +14,7 @@ namespace NexaStore.Services
             _context = context;
         }
 
-        public async Task<List<Product>> GetAvailableProductsAsync(
+        public async Task<List<Product>> GetVisibleProductsAsync(
             CancellationToken cancellationToken = default)
         {
             return await _context.Products
@@ -22,8 +22,7 @@ namespace NexaStore.Services
                 .Include(p => p.Category)
                 .Where(p =>
                     !p.IsHidden &&
-                    !p.IsDeleted &&
-                    p.StockQuantity > 0)
+                    !p.IsDeleted)
                 .OrderBy(p => p.Id)
                 .ToListAsync(cancellationToken);
         }
@@ -43,8 +42,7 @@ namespace NexaStore.Services
                 .Where(p =>
                     productIds.Contains(p.Id) &&
                     !p.IsHidden &&
-                    !p.IsDeleted &&
-                    p.StockQuantity > 0)
+                    !p.IsDeleted)
                 .ToListAsync(cancellationToken);
         }
 

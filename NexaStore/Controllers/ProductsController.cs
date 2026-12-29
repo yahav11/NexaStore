@@ -153,7 +153,7 @@ namespace NexaStore.Controllers
 
             if (product == null)
             {
-                return NotFound();
+                return NotFound("This product is not available.");
             }
 
             return View(product);

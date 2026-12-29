@@ -55,14 +55,21 @@ namespace NexaStore.Services
                 - Never invent prices, stock or specifications.
                 - Recommend at most three relevant products.
                 - Recommend only products that are in stock.
+                - Set is_information to true for factual product price,
+                  stock or specification questions, not purchase recommendations.
+                - Information and comparisons may include visible products
+                  with zero stock. Clearly report their unavailability.
+                - Set is_information to false for recommendations and comparisons.
                 - Respect the customer's budget and requirements.
                 - "Under" and "over" are strict price bounds; "at most"
                   and "at least" include the boundary price.
                 - Check explicit minimum RAM, storage and refresh rate
                   against the supplied specifications. Missing values
                   cannot establish that a requirement is satisfied.
-                - For comparisons, select exactly two matching products
-                  when both are available.
+                - For comparisons, select exactly two catalog products,
+                  including zero-stock products when requested.
+                - Check noise cancellation, Bluetooth, USB-C and OLED requests
+                  against stored specifications; do not infer missing features.
                 - If no products match, return an empty product_ids array.
                 - Extract the maximum budget explicitly requested by
                   the customer into max_budget.
@@ -88,8 +95,8 @@ namespace NexaStore.Services
                 - Do not claim that a product satisfies a requirement
                   when the necessary specification is unknown.
                 - Do not recommend products based on missing specifications.
-                - Set information_missing to false for normal
-                  recommendations and comparisons.
+                - Set information_missing to false only when the requested
+                  specifications can be verified, including for comparisons.
                 - Set information_missing to false when no products
                   match the customer's budget, category or availability
                   requirements.
@@ -102,7 +109,7 @@ namespace NexaStore.Services
                 Customer question:
                 {question}
 
-                Available product catalog:
+                Visible product catalog (stock may be zero):
                 {catalogJson}
                 """;
 
@@ -159,6 +166,11 @@ namespace NexaStore.Services
                                     type = "boolean"
                                 },
 
+                                is_information = new
+                                {
+                                    type = "boolean"
+                                },
+
                                 max_budget = new
                                 {
                                     type = new[] { "number", "null" }
@@ -185,6 +197,7 @@ namespace NexaStore.Services
                                 "message",
                                 "product_ids",
                                 "is_comparison",
+                                "is_information",
                                 "max_budget",
                                 "min_budget",
                                 "requested_category",

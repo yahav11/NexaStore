@@ -39,7 +39,7 @@ namespace NexaStore.Controllers
 
                 if (product == null)
                 {
-                    return NotFound();
+                    return NotFound("This product is not available.");
                 }
 
                 if (product.StockQuantity < 1)
@@ -106,13 +106,13 @@ namespace NexaStore.Controllers
             string userId = User.FindFirstValue(
                 ClaimTypes.NameIdentifier)!;
 
-            if (checkoutId == Guid.Empty ||
+            if (!ModelState.IsValid || checkoutId == Guid.Empty ||
                 (paymentOutcome != "success" &&
                  paymentOutcome != "failure") ||
                 (buyNowProductId.HasValue &&
                  buyNowProductId.Value < 1))
             {
-                return BadRequest();
+                return BadRequest("Invalid checkout request. Please return to your cart and try again.");
             }
 
             // Prevent completing the same checkout twice.
@@ -125,7 +125,7 @@ namespace NexaStore.Controllers
             {
                 if (existingOrder.UserId != userId)
                 {
-                    return BadRequest();
+                    return BadRequest("Invalid checkout request. Please return to your cart and try again.");
                 }
 
                 TempData["CartMessage"] =
@@ -165,7 +165,7 @@ namespace NexaStore.Controllers
                     if (product == null)
                     {
                         await transaction.RollbackAsync();
-                        return NotFound();
+                        return NotFound("This product is not available.");
                     }
 
                     cart = new Cart

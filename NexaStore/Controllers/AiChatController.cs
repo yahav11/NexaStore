@@ -57,9 +57,9 @@ namespace NexaStore.Controllers
 
             string question = request.Question.Trim();
 
-            // Retrieve available products from the database.
+            // Include zero-stock products for factual questions and comparisons.
             var availableProducts =
-                await _catalogService.GetAvailableProductsAsync(
+                await _catalogService.GetVisibleProductsAsync(
                     cancellationToken);
 
             if (availableProducts.Count == 0)
@@ -67,7 +67,7 @@ namespace NexaStore.Controllers
                 return Ok(new AiChatResponseViewModel
                 {
                     Success = true,
-                    Message = "There are currently no available " +
+                    Message = "There are currently no visible " +
                               "products in the store."
                 });
             }

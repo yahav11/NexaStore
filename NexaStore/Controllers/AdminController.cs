@@ -60,6 +60,12 @@ namespace NexaStore.Controllers
                     "Please select a valid category.");
             }
 
+            if (decimal.Round(model.Price, 2) != model.Price)
+            {
+                ModelState.AddModelError(
+                    nameof(model.Price), "Price must have at most two decimal places.");
+            }
+
             if (!ModelState.IsValid)
             {
                 await LoadCategories(model.CategoryId);

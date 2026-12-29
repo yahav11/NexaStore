@@ -7,7 +7,7 @@ using System.Security.Claims;
 
 namespace NexaStore.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Customer")]
     public class CartController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -47,7 +47,7 @@ namespace NexaStore.Controllers
 
             if (product == null)
             {
-                return NotFound();
+                return NotFound("This product is not available.");
             }
 
             if (product.StockQuantity < 1)
@@ -111,7 +111,15 @@ namespace NexaStore.Controllers
 
             if (item == null)
             {
-                return NotFound();
+                return NotFound("The cart item was not found.");
+            }
+
+            if (item.Product.IsHidden || item.Product.IsDeleted ||
+                item.Product.StockQuantity < 1)
+            {
+                TempData["CartMessage"] =
+                    "This product is no longer available. Please remove it from your cart.";
+                return RedirectToAction("Index");
             }
 
             if (quantity < 1 || quantity > item.Product.StockQuantity)
@@ -140,7 +148,7 @@ namespace NexaStore.Controllers
 
             if (item == null)
             {
-                return NotFound();
+                return NotFound("The cart item was not found.");
             }
 
             _context.CartItems.Remove(item);
