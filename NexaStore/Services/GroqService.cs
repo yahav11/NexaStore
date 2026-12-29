@@ -56,6 +56,11 @@ namespace NexaStore.Services
                 - Recommend at most three relevant products.
                 - Recommend only products that are in stock.
                 - Respect the customer's budget and requirements.
+                - "Under" and "over" are strict price bounds; "at most"
+                  and "at least" include the boundary price.
+                - Check explicit minimum RAM, storage and refresh rate
+                  against the supplied specifications. Missing values
+                  cannot establish that a requirement is satisfied.
                 - For comparisons, select exactly two matching products
                   when both are available.
                 - If no products match, return an empty product_ids array.

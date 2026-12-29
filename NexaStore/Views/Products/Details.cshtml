@@ -12,6 +12,13 @@
 
 <h1 class="mb-4">@Model.Name</h1>
 
+@if (User.Identity?.IsAuthenticated == true && User.IsInRole("Customer") &&
+     Context.Request.Query["guestAddToCart"] == "1")
+{
+    <div class="alert alert-info" role="alert">
+        You're signed in! This product has not been added to your cart yet. Click Add to Cart below to add it.
+    </div>
+}
 <div class="card mt-3">
     <div class="card-body p-4">
         <div class="row g-4 align-items-center">
@@ -84,19 +91,33 @@
 
                 @if (Model.StockQuantity > 0)
                 {
-                    <form asp-controller="Cart"
-                          asp-action="Add"
-                          method="post"
-                          class="mb-3">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <form asp-controller="Cart"
+                              asp-action="Add"
+                              method="post"
+                              asp-antiforgery="true"
+                              class="mb-3">
 
-                        <input type="hidden"
-                               name="productId"
-                               value="@Model.Id" />
+                            <input type="hidden"
+                                   name="productId"
+                                   value="@Model.Id" />
 
-                        <button type="submit" class="btn btn-primary">
-                            Add to Cart
-                        </button>
-                    </form>
+                            <button type="submit" class="btn btn-primary">
+                                Add to Cart
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="mb-3">
+                            <a asp-area="Identity" asp-page="/Account/Login"
+                               asp-route-returnUrl="@Url.Action("Details", "Products", new { id = Model.Id, area = "", guestAddToCart = 1 })"
+                               class="btn btn-primary">
+                                Add to Cart
+                            </a>
+                        </div>
+                    }
                     <form asp-controller="Checkout"
                           asp-action="Index"
                           method="get"
