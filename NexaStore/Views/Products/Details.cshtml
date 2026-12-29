@@ -10,6 +10,12 @@
     var hasActiveDiscount = currentPrice < Model.Price;
 }
 
+<a asp-controller="Products"
+   asp-action="Index"
+   class="btn btn-outline-secondary mb-3">
+    <span aria-hidden="true">&larr;</span> Back to Catalog
+</a>
+
 <h1 class="mb-4">@Model.Name</h1>
 
 @if (TempData["CartMessage"] is string cartMessage)
@@ -138,11 +144,6 @@
                     </form>
                 }
 
-                <a asp-controller="Products"
-                   asp-action="Index"
-                   class="btn btn-outline-secondary mt-2">
-                    Back to Catalog
-                </a>
             </div>
 
         </div>
